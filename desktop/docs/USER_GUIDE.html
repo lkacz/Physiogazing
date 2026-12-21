@@ -1,0 +1,2338 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Physiogazing: a desktop tool for cleaning, analyzing, and exporting hemodynamic and physiological signals.">
+<meta name="color-scheme" content="light dark">
+<title>Physiogazing User Guide</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-elev: #f8fafc;
+  --bg-soft: #f1f5f9;
+  --fg: #0f172a;
+  --fg-soft: #334155;
+  --muted: #64748b;
+  --accent: #2563eb;
+  --accent-soft: #dbeafe;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --code-bg: #f1f5f9;
+  --code-fg: #0f172a;
+  --quote-bg: #f8fafc;
+  --quote-border: #94a3b8;
+  --kbd-bg: #ffffff;
+  --kbd-shadow: rgba(15, 23, 42, 0.18);
+  --table-header: #f1f5f9;
+  --table-stripe: rgba(148, 163, 184, 0.06);
+  --hl-bg: #fde68a;
+  --hl-fg: #422006;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 10px 30px -10px rgba(15, 23, 42, 0.25);
+  --radius: 6px;
+  --radius-lg: 10px;
+  --topbar-h: 60px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+html[data-theme="dark"] {
+  --bg: #0b1220;
+  --bg-elev: #111a2e;
+  --bg-soft: #172238;
+  --fg: #e2e8f0;
+  --fg-soft: #cbd5e1;
+  --muted: #94a3b8;
+  --accent: #60a5fa;
+  --accent-soft: #1e3a5f;
+  --border: #233149;
+  --border-strong: #334155;
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+  --quote-bg: #111a2e;
+  --quote-border: #475569;
+  --kbd-bg: #1e293b;
+  --kbd-shadow: rgba(0, 0, 0, 0.5);
+  --table-header: #111a2e;
+  --table-stripe: rgba(148, 163, 184, 0.05);
+  --hl-bg: #ca8a04;
+  --hl-fg: #0f172a;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    --bg: #0b1220;
+    --bg-elev: #111a2e;
+    --bg-soft: #172238;
+    --fg: #e2e8f0;
+    --fg-soft: #cbd5e1;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --accent-soft: #1e3a5f;
+    --border: #233149;
+    --border-strong: #334155;
+    --code-bg: #0f172a;
+    --code-fg: #e2e8f0;
+    --quote-bg: #111a2e;
+    --quote-border: #475569;
+    --kbd-bg: #1e293b;
+    --kbd-shadow: rgba(0, 0, 0, 0.5);
+    --table-header: #111a2e;
+    --table-stripe: rgba(148, 163, 184, 0.05);
+    --hl-bg: #ca8a04;
+    --hl-fg: #0f172a;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body { min-height: 100vh; }
+::selection { background: var(--accent-soft); color: var(--fg); }
+.skip-link {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--accent); color: white;
+  padding: 0.5em 1em; border-radius: var(--radius);
+  z-index: 100;
+}
+.skip-link:focus { left: 8px; top: 8px; }
+
+/* Top bar */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1280px; margin: 0 auto;
+  height: var(--topbar-h);
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 20px;
+}
+.brand {
+  font-weight: 700; font-size: 1.05em; color: var(--fg);
+  display: flex; align-items: center; gap: 10px;
+  white-space: nowrap;
+}
+.brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--accent), #a855f7);
+  color: white; font-weight: 700;
+  border-radius: 7px; font-size: 0.85em;
+}
+.brand-tag {
+  font-weight: 500; color: var(--muted);
+  border-left: 1px solid var(--border-strong);
+  padding-left: 10px; margin-left: 2px;
+}
+.search-wrap {
+  flex: 1; max-width: 540px; position: relative;
+}
+.search-wrap input[type="search"] {
+  width: 100%;
+  padding: 8px 38px 8px 36px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--fg); font-size: 0.95em;
+  font-family: inherit;
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+.search-wrap input[type="search"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.search-wrap::before {
+  content: ""; position: absolute;
+  left: 12px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='8'/><path d='m21 21-4.3-4.3'/></svg>");
+  background-size: contain; background-repeat: no-repeat;
+  pointer-events: none;
+}
+.search-kbd {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  font-size: 0.75em; color: var(--muted);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 1px 5px; line-height: 1.4;
+  background: var(--bg);
+  pointer-events: none;
+}
+.search-meta {
+  position: absolute; right: 36px; top: 50%; transform: translateY(-50%);
+  font-size: 0.78em; color: var(--muted);
+  pointer-events: none;
+}
+.search-meta:empty { display: none; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.iconbtn {
+  width: 36px; height: 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-elev);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 1em; line-height: 1;
+  transition: all 0.15s var(--ease);
+}
+.iconbtn:hover { border-color: var(--accent); color: var(--accent); }
+.iconbtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.progress-bar {
+  position: absolute; bottom: -1px; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), #a855f7);
+  width: 0%;
+  transition: width 0.08s linear;
+}
+
+/* Layout */
+.layout {
+  max-width: 1280px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 32px;
+  padding: 0 20px;
+}
+.sidebar {
+  position: sticky;
+  top: calc(var(--topbar-h) + 8px);
+  height: calc(100vh - var(--topbar-h) - 16px);
+  overflow-y: auto; overflow-x: hidden;
+  padding: 24px 8px 24px 0;
+  font-size: 0.92em;
+  scrollbar-width: thin;
+}
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb {
+  background: var(--border-strong); border-radius: 3px;
+}
+.toc-title {
+  font-weight: 600; font-size: 0.78em;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 0 12px 12px;
+}
+.toc ol {
+  list-style: none; margin: 0; padding: 0;
+}
+.toc ol ol { padding-left: 12px; }
+.toc li { margin: 1px 0; }
+.toc a {
+  display: block;
+  color: var(--fg-soft);
+  text-decoration: none;
+  padding: 5px 12px;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  transition: all 0.12s var(--ease);
+  line-height: 1.35;
+}
+.toc a:hover {
+  color: var(--accent);
+  background: var(--bg-soft);
+}
+.toc a.active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.toc .toc-l2 a { font-weight: 500; }
+.toc .toc-l3 a { font-size: 0.94em; color: var(--muted); }
+.toc .toc-l3 a.active { color: var(--accent); }
+
+main {
+  padding: 36px 0 96px;
+  min-width: 0;
+  max-width: 880px;
+}
+.hero {
+  margin: 0 0 32px;
+  padding: 32px 32px 28px;
+  background: linear-gradient(135deg,
+              color-mix(in srgb, var(--accent) 8%, var(--bg-elev)),
+              var(--bg-elev));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.hero::after {
+  content: ""; position: absolute;
+  top: -40%; right: -10%;
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, var(--accent-soft), transparent 65%);
+  opacity: 0.6; z-index: 0;
+  pointer-events: none;
+}
+.hero > * { position: relative; z-index: 1; }
+.hero h1 { margin: 0 0 8px; border: none; font-size: 2.1em; }
+.hero .tagline {
+  font-style: italic; color: var(--muted); margin: 0 0 16px;
+  font-size: 1.05em;
+}
+.hero .hero-meta {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  font-size: 0.85em;
+}
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  color: var(--fg-soft); font-weight: 500;
+}
+.badge.preview {
+  background: #fef3c7; color: #78350f; border-color: #fbbf24;
+}
+html[data-theme="dark"] .badge.preview,
+html[data-theme="auto"] .badge.preview {
+  background: #422006; color: #fef3c7; border-color: #a16207;
+}
+@media (prefers-color-scheme: light) {
+  html[data-theme="auto"] .badge.preview {
+    background: #fef3c7; color: #78350f; border-color: #fbbf24;
+  }
+}
+.callout {
+  margin: 1.5em 0;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  border-left: 4px solid;
+  background: var(--bg-soft);
+}
+.callout.tip { border-color: #10b981; }
+.callout.warn { border-color: #f59e0b; background: #fffbeb; }
+html[data-theme="dark"] .callout.warn,
+html[data-theme="auto"] .callout.warn { background: #1c1206; }
+@media (prefers-color-scheme: light) {
+  html[data-theme="auto"] .callout.warn { background: #fffbeb; }
+}
+.callout.info { border-color: var(--accent); }
+.callout-title {
+  font-weight: 600; margin-bottom: 4px;
+  display: flex; align-items: center; gap: 8px;
+}
+.callout p:last-child { margin-bottom: 0; }
+.callout p:first-of-type { margin-top: 0; }
+
+h1, h2, h3, h4 {
+  font-weight: 600; line-height: 1.25;
+  margin: 2em 0 0.6em;
+  scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
+h1 { font-size: 2.1em; margin-top: 0; }
+h2 {
+  font-size: 1.55em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border);
+}
+h3 { font-size: 1.22em; color: var(--accent); }
+h4 { font-size: 1.04em; color: var(--fg-soft); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; margin-top: 1.6em; }
+
+.anchor {
+  opacity: 0; margin-left: 8px;
+  font-size: 0.7em; color: var(--muted);
+  text-decoration: none;
+  transition: opacity 0.15s var(--ease);
+  vertical-align: middle;
+}
+h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
+.anchor:hover { color: var(--accent); }
+
+p { margin: 0.6em 0 1em; color: var(--fg); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { font-weight: 600; }
+em { font-style: italic; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2.5em 0; }
+ul, ol { margin: 0.6em 0 1em; padding-left: 1.8em; }
+li { margin: 0.3em 0; }
+li > p { margin: 0.2em 0; }
+
+blockquote {
+  margin: 1em 0;
+  padding: 0.7em 1.2em;
+  background: var(--quote-bg);
+  border-left: 4px solid var(--quote-border);
+  color: var(--fg-soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+blockquote p:first-child { margin-top: 0; }
+blockquote p:last-child { margin-bottom: 0; }
+
+code {
+  font-family: "SF Mono", "JetBrains Mono", Monaco, Consolas,
+               "Liberation Mono", monospace;
+  font-size: 0.88em;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+.code-block {
+  position: relative; margin: 1em 0 1.4em;
+}
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  margin: 0;
+  font-size: 0.88em;
+  line-height: 1.55;
+}
+pre code {
+  background: none; border: none; padding: 0;
+  font-size: 1em;
+}
+.copy-btn {
+  position: absolute; top: 8px; right: 8px;
+  padding: 4px 9px; font-size: 0.75em;
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0; transition: all 0.15s var(--ease);
+  font-family: inherit;
+}
+.code-block:hover .copy-btn,
+.copy-btn:focus { opacity: 1; }
+.copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+.copy-btn.copied { color: #10b981; border-color: #10b981; }
+
+kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  margin: 0 1px;
+  font-family: "SF Mono", Monaco, Consolas, monospace;
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--fg);
+  background: var(--kbd-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  box-shadow: 0 1px 0 var(--kbd-shadow);
+  white-space: nowrap;
+  line-height: 1.5;
+}
+.kbd-combo { white-space: nowrap; }
+.kbd-combo .kbd-sep {
+  color: var(--muted); margin: 0 2px;
+  font-size: 0.85em;
+}
+
+table {
+  border-collapse: collapse;
+  margin: 1em 0 1.6em;
+  width: 100%;
+  font-size: 0.94em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+th, td {
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+th {
+  background: var(--table-header);
+  font-weight: 600;
+  font-size: 0.92em;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--fg-soft);
+  border-bottom: 2px solid var(--border);
+}
+tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) td { background: var(--table-stripe); }
+tbody tr:hover td { background: var(--accent-soft); }
+
+details {
+  margin: 1em 0;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0;
+}
+details > summary {
+  cursor: pointer;
+  padding: 10px 16px;
+  font-weight: 600;
+  list-style: none;
+  display: flex; align-items: center; gap: 8px;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before {
+  content: "▶"; font-size: 0.7em; color: var(--muted);
+  transition: transform 0.15s var(--ease);
+}
+details[open] > summary::before { transform: rotate(90deg); }
+details[open] > summary { border-bottom: 1px solid var(--border); }
+details > *:not(summary) { padding: 0 16px; }
+details > *:first-child:not(summary) { padding-top: 10px; }
+details > *:last-child { padding-bottom: 12px; }
+
+/* Search highlights */
+mark.search-hit {
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  padding: 0.05em 0.2em;
+  border-radius: 3px;
+}
+mark.search-hit-active {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.no-results {
+  padding: 12px 16px; color: var(--muted);
+  font-style: italic; text-align: center;
+}
+.no-results.visible { display: block; }
+.no-results:not(.visible) { display: none; }
+
+/* Stage chips */
+.stage-chip {
+  display: inline-block; padding: 1px 7px;
+  font-size: 0.78em; font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: 4px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-strong);
+  color: var(--fg-soft);
+}
+.stage-chip.upload { background: #e0e7ff; color: #3730a3; border-color: #818cf8; }
+.stage-chip.preprocess { background: #fef3c7; color: #78350f; border-color: #fbbf24; }
+.stage-chip.qa { background: #fee2e2; color: #7f1d1d; border-color: #f87171; }
+.stage-chip.review { background: #ddd6fe; color: #5b21b6; border-color: #a78bfa; }
+.stage-chip.export { background: #d1fae5; color: #064e3b; border-color: #34d399; }
+html[data-theme="dark"] .stage-chip,
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] .stage-chip.upload { background: #1e1b4b; color: #c7d2fe; }
+  html[data-theme="auto"] .stage-chip.preprocess { background: #422006; color: #fde68a; }
+  html[data-theme="auto"] .stage-chip.qa { background: #450a0a; color: #fecaca; }
+  html[data-theme="auto"] .stage-chip.review { background: #2e1065; color: #ddd6fe; }
+  html[data-theme="auto"] .stage-chip.export { background: #064e3b; color: #a7f3d0; }
+}
+html[data-theme="dark"] .stage-chip.upload { background: #1e1b4b; color: #c7d2fe; }
+html[data-theme="dark"] .stage-chip.preprocess { background: #422006; color: #fde68a; }
+html[data-theme="dark"] .stage-chip.qa { background: #450a0a; color: #fecaca; }
+html[data-theme="dark"] .stage-chip.review { background: #2e1065; color: #ddd6fe; }
+html[data-theme="dark"] .stage-chip.export { background: #064e3b; color: #a7f3d0; }
+
+/* Pipeline figure (CSS-only) */
+.pipeline {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin: 1.4em 0;
+  padding: 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.pipeline-step {
+  flex: 1; min-width: 100px;
+  text-align: center;
+  padding: 12px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.85em; font-weight: 600;
+  position: relative;
+  transition: all 0.15s var(--ease);
+}
+.pipeline-step:hover { border-color: var(--accent); color: var(--accent); }
+.pipeline-step:not(:last-child)::after {
+  content: "→"; position: absolute;
+  right: -16px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-weight: 700;
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  .pipeline-step:not(:last-child)::after { display: none; }
+}
+
+/* Hidden-section helper (used by search) */
+.is-hidden { display: none !important; }
+section.search-context { padding: 0; margin: 0; border: none; }
+
+/* Footer */
+footer {
+  margin: 64px 0 0;
+  padding: 24px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.86em;
+  border-top: 1px solid var(--border);
+}
+footer a { color: var(--muted); border-bottom: 1px dashed var(--border-strong); }
+footer a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Responsive */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; padding: 0 16px; }
+  .sidebar {
+    position: static; height: auto;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+  }
+  .toc-title { padding-left: 0; }
+  main { padding-top: 16px; }
+  .hero { padding: 24px 20px 22px; }
+  .hero h1 { font-size: 1.7em; }
+  .search-meta { display: none; }
+}
+@media (max-width: 600px) {
+  .brand-tag { display: none; }
+  .search-kbd { display: none; }
+}
+
+@media print {
+  .topbar, .sidebar, .copy-btn, .anchor, .skip-link { display: none !important; }
+  .layout { display: block; padding: 0; }
+  main { max-width: none; padding: 0; }
+  .hero { box-shadow: none; background: none; border-color: var(--border); }
+  body { background: white; color: black; font-size: 11pt; }
+  a { color: black; text-decoration: underline; }
+  pre, code { font-size: 9pt; }
+  h2 { page-break-after: avoid; }
+  table, .callout, pre { page-break-inside: avoid; }
+}
+
+/* ---- Live search dropdown ------------------------------------- */
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 6px); left: 0; right: 0;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  max-height: 60vh; overflow-y: auto;
+  z-index: 60;
+  padding: 6px;
+  display: none;
+}
+.search-dropdown.open { display: block; }
+.search-result {
+  display: block;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: inherit;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.search-result:hover, .search-result.focused {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.search-result-trail {
+  font-size: 0.74em;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+.search-result-title {
+  font-weight: 600;
+  font-size: 0.95em;
+  color: var(--fg);
+  margin-bottom: 2px;
+}
+.search-result-snippet {
+  font-size: 0.86em;
+  color: var(--fg-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
+}
+.search-result em {
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  font-style: normal;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+.search-empty {
+  padding: 16px 12px; text-align: center;
+  color: var(--muted); font-style: italic; font-size: 0.92em;
+}
+.search-hint {
+  padding: 8px 12px;
+  font-size: 0.8em; color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  display: flex; justify-content: space-between;
+  gap: 8px;
+}
+.search-hint kbd { font-size: 0.78em; padding: 1px 5px; }
+
+/* ---- Glossary tooltip ----------------------------------------- */
+.glossary {
+  position: relative;
+  cursor: help;
+  border-bottom: 1px dotted var(--accent);
+  outline: none;
+}
+.glossary:focus, .glossary:hover { border-bottom-style: solid; }
+.glossary-pop {
+  position: absolute;
+  bottom: calc(100% + 8px); left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: var(--fg);
+  color: var(--bg);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  font-size: 0.84em;
+  font-weight: 400;
+  line-height: 1.45;
+  width: 280px;
+  white-space: normal;
+  text-align: left;
+  box-shadow: var(--shadow-lg);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s var(--ease), transform 0.15s var(--ease);
+}
+.glossary-pop::after {
+  content: "";
+  position: absolute;
+  top: 100%; left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border: 6px solid transparent;
+  border-top-color: var(--fg);
+}
+.glossary:hover .glossary-pop,
+.glossary:focus .glossary-pop,
+.glossary:focus-within .glossary-pop {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.glossary-term {
+  font-weight: 600;
+  font-size: 0.92em;
+  display: block;
+  color: var(--accent-soft);
+  margin-bottom: 2px;
+}
+
+/* ---- Modal (cheat sheet) -------------------------------------- */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 80px 20px 20px;
+  overflow-y: auto;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  max-width: 720px; width: 100%;
+  max-height: calc(100vh - 100px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modal-in 0.18s var(--ease);
+}
+@keyframes modal-in {
+  from { transform: translateY(-10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+.modal-header h3 {
+  margin: 0; color: var(--fg); font-size: 1.05em;
+  border: none; padding: 0;
+}
+.modal-close {
+  background: transparent; border: none;
+  color: var(--muted); cursor: pointer;
+  width: 30px; height: 30px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2em;
+}
+.modal-close:hover { background: var(--bg-soft); color: var(--fg); }
+.modal-body {
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+}
+.modal-body table { margin-top: 8px; margin-bottom: 16px; }
+.modal-body h4 { margin-top: 16px; }
+
+/* ---- Shortcut filter ------------------------------------------ */
+.shortcut-filter-wrap {
+  position: relative;
+  margin: 1em 0 1.4em;
+}
+.shortcut-filter {
+  width: 100%; max-width: 360px;
+  padding: 8px 14px 8px 36px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--fg); font-size: 0.95em;
+  font-family: inherit;
+}
+.shortcut-filter:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.shortcut-filter-wrap::before {
+  content: ""; position: absolute;
+  left: 12px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='8'/><path d='m21 21-4.3-4.3'/></svg>");
+  background-size: contain; background-repeat: no-repeat;
+  pointer-events: none;
+}
+tr.filtered-out { display: none; }
+.shortcut-count {
+  display: inline-block;
+  margin-left: 12px;
+  color: var(--muted);
+  font-size: 0.86em;
+  vertical-align: middle;
+}
+
+/* ---- Back-to-top button --------------------------------------- */
+.back-to-top {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: all 0.2s var(--ease);
+  z-index: 40;
+  font-size: 1.1em;
+}
+.back-to-top.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.back-to-top:hover {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+/* ---- Reading-time meta ---------------------------------------- */
+.reading-meta {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--muted); font-size: 0.85em;
+  margin-left: 4px;
+}
+
+/* ---- Animated pipeline ---------------------------------------- */
+.pipeline-step.animated::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, transparent, var(--accent-soft), transparent);
+  opacity: 0;
+  animation: pipeline-flow 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.pipeline-step.animated:nth-child(1)::before { animation-delay: 0s; }
+.pipeline-step.animated:nth-child(2)::before { animation-delay: 0.5s; }
+.pipeline-step.animated:nth-child(3)::before { animation-delay: 1s; }
+.pipeline-step.animated:nth-child(4)::before { animation-delay: 1.5s; }
+.pipeline-step.animated:nth-child(5)::before { animation-delay: 2s; }
+@keyframes pipeline-flow {
+  0%, 60%, 100% { opacity: 0; }
+  20% { opacity: 1; }
+}
+
+/* ---- Scroll-reveal -------------------------------------------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+
+<header class="topbar" role="banner">
+  <div class="topbar-inner">
+    <span class="brand">
+      <span class="brand-mark">S</span>
+      <span>Physiogazing</span>
+      <span class="brand-tag">User Guide</span>
+    </span>
+    <div class="search-wrap" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-owns="search-dropdown">
+      <input id="search" type="search" placeholder="Search the guide…" aria-label="Search the user guide" aria-autocomplete="list" aria-controls="search-dropdown" autocomplete="off" spellcheck="false">
+      <span class="search-meta" id="search-meta" aria-live="polite"></span>
+      <span class="search-kbd" id="search-kbd">/</span>
+      <div class="search-dropdown" id="search-dropdown" role="listbox" aria-label="Search results"></div>
+    </div>
+    <div class="topbar-actions">
+      <button id="shortcuts-btn" class="iconbtn" type="button" aria-label="Show keyboard shortcuts" title="Keyboard shortcuts (press ?)">
+        <span aria-hidden="true">⌨</span>
+      </button>
+      <button id="theme-toggle" class="iconbtn" type="button" aria-label="Toggle color theme" title="Toggle theme (light / dark / auto)">
+        <span id="theme-icon" aria-hidden="true">🌓</span>
+      </button>
+      <button id="print-btn" class="iconbtn" type="button" aria-label="Print" title="Print">
+        <span aria-hidden="true">⎙</span>
+      </button>
+    </div>
+  </div>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Table of contents">
+    <div class="toc-title">On this page</div>
+    <nav class="toc" id="toc">
+      <ol>
+        <li class="toc-l2"><a href="#preview">Research Preview Notice</a></li>
+        <li class="toc-l2"><a href="#part1">Part 1: Getting Started</a>
+          <ol>
+            <li class="toc-l3"><a href="#what-it-does">What Does This App Do?</a></li>
+            <li class="toc-l3"><a href="#first-5-min">Your First 5 Minutes</a></li>
+            <li class="toc-l3"><a href="#study-structure">Study Structure and Designed Studies</a></li>
+            <li class="toc-l3"><a href="#stages">The Five Stages</a></li>
+          </ol>
+        </li>
+        <li class="toc-l2"><a href="#part2">Part 2: The Workflow in Detail</a>
+          <ol>
+            <li class="toc-l3"><a href="#loading">Loading Data</a></li>
+            <li class="toc-l3"><a href="#detection">Outlier Detection</a></li>
+            <li class="toc-l3"><a href="#sandbox">The Correction Sandbox</a></li>
+            <li class="toc-l3"><a href="#interpolation">Interpolation</a></li>
+            <li class="toc-l3"><a href="#qc">Quality Control (QC)</a></li>
+            <li class="toc-l3"><a href="#editing">Manual Editing</a></li>
+            <li class="toc-l3"><a href="#segments">Segments</a></li>
+            <li class="toc-l3"><a href="#poincare">Poincaré Plot</a></li>
+            <li class="toc-l3"><a href="#pipeline-studio">Pipeline Studio</a></li>
+            <li class="toc-l3"><a href="#compare">Compare Recordings</a></li>
+            <li class="toc-l3"><a href="#peak-edit">Peak Editing for Raw Waveforms</a></li>
+          </ol>
+        </li>
+        <li class="toc-l2"><a href="#part3">Part 3: Exporting</a>
+          <ol>
+            <li class="toc-l3"><a href="#session-export">Session Export</a></li>
+            <li class="toc-l3"><a href="#export-all">Export All Sessions</a></li>
+            <li class="toc-l3"><a href="#bids">BIDS Export</a></li>
+            <li class="toc-l3"><a href="#export-params">Select Export Parameters</a></li>
+            <li class="toc-l3"><a href="#ai-review">Post-Export AI Review</a></li>
+          </ol>
+        </li>
+        <li class="toc-l2"><a href="#part-ai">Part 3b: AI Analysis Assistant</a>
+          <ol>
+            <li class="toc-l3"><a href="#ai-getting-started">Getting Started with AI</a></li>
+            <li class="toc-l3"><a href="#ai-layers">Three Layers of AI</a></li>
+            <li class="toc-l3"><a href="#ai-contextual">Contextual AI Entry Points</a></li>
+            <li class="toc-l3"><a href="#ai-privacy">Privacy</a></li>
+          </ol>
+        </li>
+        <li class="toc-l2"><a href="#shortcuts">Part 4: Keyboard Shortcuts</a></li>
+        <li class="toc-l2"><a href="#part5">Part 5: Technical Reference</a>
+          <ol>
+            <li class="toc-l3"><a href="#per-segment-stats">Statistics Per Segment</a></li>
+            <li class="toc-l3"><a href="#freq-method">Frequency-Domain Method</a></li>
+            <li class="toc-l3"><a href="#qc-thresholds">QC Thresholds (Default)</a></li>
+            <li class="toc-l3"><a href="#tier1">Tier 1 Processing</a></li>
+            <li class="toc-l3"><a href="#workflow-architecture">Workflow Architecture</a></li>
+            <li class="toc-l3"><a href="#precision">Export Decimal Precision</a></li>
+            <li class="toc-l3"><a href="#file-structure">File Structure</a></li>
+          </ol>
+        </li>
+        <li class="toc-l2"><a href="#tips">Part 6: Tips and Tricks</a></li>
+      </ol>
+    </nav>
+  </aside>
+
+  <main id="content" tabindex="-1">
+
+    <div class="hero">
+      <h1>Physiogazing User Guide</h1>
+      <p class="tagline">Your hemodynamic data called. It wants to be clean.</p>
+      <div class="hero-meta">
+        <span class="badge preview">⚠ Research Preview</span>
+        <span class="badge">Desktop · PySide6</span>
+        <span class="badge">Finapres · LabChart · EDF · ADInstruments</span>
+        <span class="badge">AI-Assisted Analysis</span>
+        <span class="badge reading-meta" id="reading-meta" aria-label="Reading time"><span aria-hidden="true">⏱</span> <span id="reading-time">…</span></span>
+      </div>
+    </div>
+
+    <section class="search-context" id="preview-section">
+      <h2 id="preview">Research Preview Notice<a href="#preview" class="anchor" aria-label="Permalink">#</a></h2>
+      <div class="callout warn">
+        <div class="callout-title">⚠ Treat outputs as review aids</div>
+        <p>Physiogazing is currently a research preview. It is released to collect user feedback and still requires independent scientific and workflow validation. Treat exports, QC results, AI responses, and workflow recommendations as review aids rather than validated behavior or clinical diagnostic guidance.</p>
+        <p>During the preview, use <strong>Help &gt; Export Support Bundle</strong> when reporting a problem that needs diagnostics. The bundle is redacted by default and is designed to exclude raw recordings, study files, AI chat history, provider prompts, local absolute paths, and credentials. Review the zip before sharing it.</p>
+      </div>
+    </section>
+
+    <section class="search-context" id="part1-section">
+      <h2 id="part1">Part 1: Getting Started<a href="#part1" class="anchor" aria-label="Permalink">#</a></h2>
+
+      <h3 id="what-it-does">What Does This App Do?<a href="#what-it-does" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Physiogazing lets you inspect physiological recordings, flag unusual values, review corrections and export statistics for selected time windows. An unusual value can be a real change in physiology. Compare flagged samples with the original trace and recording notes before using a result.</p>
+
+      <h3 id="first-5-min">Your First 5 Minutes<a href="#first-5-min" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Physiogazing opens a processor for one Finapres NOVA recording at a time. For a saved study, LabChart, EDF or generic text, select <strong>Open study workspace…</strong>. You can launch the app from its shortcut or run</p>
+      <div class="code-block"><pre><code>python -m nova_desktop.main</code></pre><button class="copy-btn" type="button" aria-label="Copy">Copy</button></div>
+      <ol>
+        <li>Choose <strong>Open session folder…</strong> for a complete recording, or <strong>Open files…</strong> for individual CSV, TXT or TSV files from one recording. Check <strong>Import notes</strong> for recognized and skipped files. If marker sources disagree on region boundaries, reopen the measurements with the verified marker source only.</li>
+        <li>Check the signals to analyze. Click <strong>Apply MAD and fill</strong> to flag outliers using a rolling median absolute deviation and linearly interpolate eligible gaps. Defaults are a 100-second window, a multiplier of 3, at most 3 affected samples and at most 2 seconds between intact observations. Setting either fill limit to zero disables filling. Source-missing rows stay missing.</li>
+        <li>Click a point on the time trace, choose <strong>Next MAD flag</strong>, or jump to a recording marker. The sample details show the original value, processed value and decision. Use <strong>Point edit</strong> to toggle a plotted sample. With <strong>Range edit</strong>, place a range and adjust its handles. With <strong>Lasso edit</strong>, click to place the vertices of a polygon. Choose <strong>Apply selection</strong> to toggle the selected samples in one edit. Choose <strong>Inspect</strong> to return to sample inspection.</li>
+        <li>Open <strong>Graph</strong> to choose pan or box zoom, page through the recording or change the time display. The shaded <strong>MAD envelope</strong> shows the applied detector limits by default. It breaks at recording gaps and where limits are unavailable. Click the line beside its name in the legend or use <strong>Graph → Layers → MAD envelope</strong> to toggle it. Each workspace saves this choice. <strong>Fit visible values</strong> includes the visible limits. On the Poincaré plot, click a pair to locate its source sample. Drag around pairs and choose normal, ectopic or exclude to edit the selected samples together. Undo or redo a correction from the <strong>Edit</strong> menu.</li>
+        <li>Use <strong>Segments only</strong> below the Poincaré plot to restrict the plot and SD1/SD2 to pairs with both consecutive beats in the same segment. Each pair counts once across overlapping segments. The default Whole recording block is ignored when other segments are present. If a segment or bin is in focus, click <strong>Show whole session</strong> to return to the filter. With no segments the filtered plot is empty. Physiogazing saves the setting in the workspace. The main trace and exported results are unchanged.</li>
+        <li>Use <strong>Analysis Segments</strong> on the right to review region markers or the default whole-recording block. Hold <kbd>Shift</kbd> and drag on the time trace to mark a block. Right-click the trace for segment and exclusion marking. The segment card lets you name the block, adjust the bounds, and define bins before saving. Click a card to focus both plots and the sample controls. <strong>View &gt; Segment Coverage</strong> opens the timeline under the trace. Overlapping segments appear in separate rows. Click a bar to focus that segment, or scroll down to reach more rows. On the graph, two overlapping segments each use half the height, three use a third each, and so on. <strong>Show whole session</strong> restores the recording view.</li>
+        <li>Open <strong>Means</strong> to inspect the whole-block and bin means. Double-click a row to review its signal and time range. A 65-second block with 30-second bins gives three rows per signal, one for the entire 65 seconds and one for each complete 30-second bin. Use <strong>Analysis Exclusions</strong> in the segment editor to omit a time range from all signals. Removing the exclusion restores each sample's prior decision.</li>
+        <li>Choose <strong>Export session…</strong> and select a destination. The default saves <code>means.csv</code> (one row per signal and block or bin), <code>means_wide.csv</code> (one row for the recording) and <code>samples.csv</code> (the original and processed samples, timestamps and decisions). Both means layouts include arithmetic and time-weighted means and time coverage. Choose <strong>File &gt; Session CSV layout</strong> to export either layout individually.</li>
+      </ol>
+      <p>Only checked signals are exported. You can highlight any signal for inspection. Within the current time range, <strong>eligible</strong> counts usable samples and <strong>in export</strong> counts the ones inside at least one analysis window. A sample in overlapping windows counts once here. In <code>samples.csv</code>, check <code>used</code> for membership. The on-screen sample number matches <code>sample_number</code> (starts at 1). The original <code>sample_index</code> starts at 0.</p>
+      <p>The trace labels the start of each paired NOVA region. Events at the same instant share one vertical line. Their captions appear on opposite sides and at different heights. Zoom in to reveal crowded captions. The <strong>Markers</strong> list keeps all original events, including region ends.</p>
+      <p>Each window includes its start and excludes its stop. With <strong>Set Duration</strong>, choosing a new start marker moves the stop by the same amount. Accepted fills can contribute to both means. Device QC is off in this view. The MAD multiplier applies to 1.4826 times the local MAD for positive MAD. For a flat neighborhood the detector uses a separate deviation floor.</p>
+      <p><strong>Beat / sample mean</strong> (<code>mean</code>) gives each usable observation in a block or bin equal weight. On sparse channels such as BRS, each recorded value counts once. <strong>Time-weighted mean</strong> (<code>time_weighted_mean</code>) uses the area under straight lines between consecutive usable values, divided by covered seconds. Lines are clipped to the window and can use observations just outside either boundary. The calculation uses native timestamps without a second weighting by IBI.</p>
+      <p>Check <strong>Covered (s)</strong> and <strong>Coverage (%)</strong> to see how much of the requested duration contributed. There is no extrapolation. Missing or rejected observations, exclusions between measurements, clock breaks and intervals longer than six times the signal’s median positive time step interrupt integration. <code>time_interval_to_next</code> in <code>samples.csv</code> identifies supported intervals before clipping. A lone beat may have no time support. A window between adjacent measurements can have a time mean even if it contains no beat. Each unavailable mean is shown as a dash and exported as an empty cell.</p>
+      <p>Select a row in <strong>Means</strong> to see its sample counts. <strong>Used</strong> counts observations in the mean. <strong>MAD used</strong> counts how many of those received a MAD assessment. <strong>MAD n</strong> includes every assessed observation in the window, even an excluded one. Compare <code>n_used_assessed</code> and <code>n_used</code> in the long means, or check <code>mad_assessed</code> for individual samples. A mean with five used samples and zero assessed contributors still has a numeric value. Inspect it before using it. <strong>Ready to export</strong> means the app can write the files. Scientific review remains your responsibility.</p>
+      <p><strong>Original mean</strong> summarizes finite measured values outside excluded time ranges before filtering or sample corrections. Compare it with <strong>Beat / sample mean</strong>. A filter can remove a genuine short response or retain a long offset. Inspect any sustained shift on the original trace. Pressure-order and device warnings use matching timestamps only. They leave the measurements and your selected QC policy unchanged.</p>
+      <p>A fill depends on both neighboring values. Excluding either anchor or any time between them withdraws the fill from the analysis. The exported sample retains the calculated value for inspection, with <code>used=0</code>, zero-based anchor indices and an exclusion reason. To recover a verified measurement, review the original sample before restoring it.</p>
+      <p>Apply or clear a pending trace selection before editing a numbered sample. A new <strong>Fill sample</strong> request keeps the existing decision if interpolation is impossible. A later correction to a neighboring sample can invalidate an earlier fill. Hover over the footer warning to locate the affected signal and sample. If a Basic NOVA file interleaves several signal clocks, check <strong>Import notes</strong> for timestamp-only rows that could not be assigned. Missing values on a known clock keep their sample numbers.</p>
+      <p>Save or cancel segment and exclusion drafts before export. Review warnings for missing MAD coverage on used samples and blank means. A window with no usable values exports with a blank mean. Give blocks distinct labels for wide CSVs or choose <strong>Long (tidy)</strong> to keep repeated labels. When you open another recording, the trace returns to <strong>Inspect</strong> and corrections clear. Check the retained MAD and fill settings or apply a preset.</p>
+      <p>The simple processor requires unambiguous measurement headers and nonnegative measurement times. If the time axis starts below zero, re-export all measurements and markers on a shared timeline starting at zero.</p>
+      <p>Check <strong>Import notes</strong> for legacy text encodings. If a name or label displays incorrectly, save a copy as UTF-8 from the original application and reopen that copy. Files with conflicting participant or measurement IDs must be separated. Use the study workspace for schedules with source delays.</p>
+      <h3>Reuse a protocol and collect all sessions in one file</h3>
+      <ol>
+        <li>On the first recording, choose <strong>File &gt; Session preset &gt; Save preset…</strong>. The preset stores checked signals, MAD and fill settings, block labels, bin widths and session CSV layout. <strong>Open next folder…</strong> applies it to the next recording. <strong>Load preset…</strong> selects a saved preset in a later visit.</li>
+        <li>For counterbalanced conditions, use local marker labels such as Gaming and Streaming. Keep spelling and capitalization consistent. Each recording supplies its own boundaries. Point-marker pair presets preserve the starting and ending labels of each condition. If an endpoint is missing, verify that recording's block before exporting. For manually defined blocks, match local labels or explicitly select fixed times when every unmarked recording follows the same schedule. Sample edits and exclusion regions belong to the recording you reviewed.</li>
+        <li>Choose <strong>Choose project…</strong> and select a new or existing Physiogazing project workbook. Enter the participant ID and click <strong>Update project</strong>. <strong>Wide</strong> has one row per recording with means keyed by block label, bin width and number, signal and unit. <strong>Long</strong> includes timing, counts, units and processing details for each measurement. An absent condition produces empty wide cells. The file picker also offers a cumulative CSV in either layout.</li>
+        <li>Open the next recording, process and review its samples, then click <strong>Update project</strong> again. Updating the same source file set replaces its previous results. Changing the source file contents or importing a different subset creates a new entry. By default, individual reviewed CSVs are saved beside the project in a <code>.sessions</code> folder. Turn off <strong>File &gt; Project results &gt; Also save individual session CSVs</strong> to write only the cumulative file.</li>
+      </ol>
+      <h4>Save and resume a Finapres workspace</h4>
+      <p>Click <strong>Save workspace</strong> (<kbd>Ctrl+S</kbd>) and choose a <code>.nova-workspace</code> filename. Use <strong>File &gt; Save workspace as…</strong> (<kbd>Ctrl+Shift+S</kbd>) to keep a separate copy. An asterisk in the title indicates unsaved changes. A workspace contains signal selections, processing settings, corrections and undo history, analysis segments and bins, notes, exclusions, the preset, project and export settings, and the current review position.</p>
+      <p>Select <strong>Autosave</strong> beside the save button to save committed changes automatically, about every two seconds and before switching or closing. Choose a filename when prompted. Finish segment and exclusion forms and apply trace selections to include those edits. If another program changes the workspace, autosave stops. Use <strong>Save workspace as…</strong> to keep your changes in a new file.</p>
+      <p><strong>Recording catalogs.</strong> Choose <strong>Browse recordings…</strong> or press <kbd>Ctrl+L</kbd>. Select a prepared Finapres inventory or a LabChart catalog. Double-click a session to begin reviewing it. Use <kbd>Alt+Left</kbd> and <kbd>Alt+Right</kbd> to move between recordings in the selected group.</p>
+      <p>Each listed session opens with autosave enabled in a working copy under <code>Korekty</code>. Finish or cancel a draft and apply or clear plot selections before leaving. An error saving your changes keeps the session open. The initial files stay intact. Export again to include changes in the results.</p>
+      <p><strong>Session notes.</strong> Open <strong>Notes</strong> beside <strong>Means</strong> to add observations for the whole recording. In the recording list, double-click the <strong>Notatki</strong> column to start writing. The text stays with the recording when you change signals and segments. Use <strong>Save workspace</strong> or <strong>Autosave</strong> to keep it. Finapres result tables omit these notes. Continuing in the study workspace copies them to the new study’s recording notes.</p>
+      <p>Choose <strong>Open workspace…</strong> (<kbd>Ctrl+O</kbd>) or select a workspace from <strong>Recent files</strong> on the start screen or File menu. The list remembers 12 workspaces and recording selections, including the autosave choice for each workspace. Clearing the list leaves your files intact. Opening the original recording starts a fresh review.</p>
+      <p>Exporting results leaves the workspace save status unchanged. If you close the window or switch recordings with unsaved changes, choose <strong>Save</strong> to keep the review, <strong>Discard</strong> to leave without saving, or <strong>Cancel</strong> to keep working.</p>
+      <p>Keep the original recording files unchanged in their original locations. Physiogazing checks them before replaying corrections. Store the workspace privately because it can include paths, participant IDs, notes and corrected sample values.</p>
+      <h4>Continue in the study workspace</h4>
+      <p>To continue a loaded recording in the full workspace, choose <strong>File &gt; Continue in study workspace…</strong> and choose a new <code>.nova-study</code> filename. Your signal selection, applied settings, sample corrections, blocks, bins, notes and exclusion regions carry over. The study links to your original Finapres files. The full workspace resumes at the selected sample and the simple view closes. Your corrections are saved and the full workspace starts a new undo history.</p>
+      <p>While a transferred Finapres review is active, both views recalculate nearby eligible fills when a sample correction changes an interpolation anchor. Undo restores the previous decisions and fills. Older studies reopen with their saved edits. The first new correction also recalculates fills affected by those earlier edits. If you have run study QC, run <strong>F6</strong> again after editing and then refresh segment statistics.</p>
+      <p><strong>Refresh Results (F7)</strong> calculates statistics from the reviewed samples. <strong>Run QC (F6)</strong> shows the proposed before and after counts when switching a transferred review to study QC. Check the device flag coverage on each signal. Unaligned no-beat flags are skipped. The desktop asks for confirmation if QC would remove at least 90% of a signal’s usable samples. Cancel keeps the current results. Older device masks without timing evidence require a fresh F6 and F7. <strong>Run Detection (F5)</strong> starts a new pass on selected signals and runs QC. Confirm before discarding manual corrections. Unselected transferred signals keep their corrections.</p>
+      <p><strong>File &gt; Update Finapres project results…</strong> writes the active recording’s current segment results. Review omitted preset signals and windows, missing MAD coverage, changed means and lost approvals before confirming an update. Rejected blocks and bins are omitted. When no eligible results remain, confirm withdrawal to remove this recording from the project. Earlier session archives remain available. Match the project’s <code>session_uid</code> and <code>export_revision</code> to the archived <code>manifest.json</code> for the window times, notes, exclusions, corrections and settings.</p>
+      <p><strong>File &gt; Save Finapres preset…</strong> saves a compatible recording’s shared MAD and fill settings for future sessions. Reopen the saved study to resume the review. Opening the raw folder again starts a fresh review. From the empty start screen, <strong>File &gt; Open study workspace…</strong> opens the usual study welcome screen.</p>
+
+      <h3 id="study-structure">Study Structure and Designed Studies<a href="#study-structure" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Physiogazing's current study model is hierarchical, but only the levels you need have to be present:</p>
+      <div class="code-block"><pre><code>Group -&gt; Participant -&gt; Session -&gt; Recording -&gt; Signal</code></pre><button class="copy-btn" type="button" aria-label="Copy">Copy</button></div>
+      <p>The minimum useful study is still one participant, one session, and one recording. Groups and declared signal slots are there for studies where the protocol has structure before all files have arrived.</p>
+      <table>
+        <thead><tr><th>Level</th><th>What it means</th><th>Export behavior</th></tr></thead>
+        <tbody>
+        <tr><td><strong>Group</strong></td><td>An optional structural container. Groups can be nested, for example site, cohort, dyad, or family.</td><td>Exports as <code>cohort</code> and, when requested, <code>group_level1</code>, <code>group_level2</code>, and so on. This is separate from the demographics <code>group</code> field used for experimental/control labels.</td></tr>
+        <tr><td><strong>Participant</strong></td><td>The person or unit being analyzed.</td><td>Exports participant identity, demographics, and structural cohort path.</td></tr>
+        <tr><td><strong>Session</strong></td><td>A visit, protocol day, condition, or acquisition block.</td><td>Groups the recordings used by session export, comparison, and BIDS naming.</td></tr>
+        <tr><td><strong>Recording</strong></td><td>One continuous data source or Finapres source bundle.</td><td>Only filled recordings enter processing, AI target selection, export rows, BIDS files, and shareable datasets.</td></tr>
+        <tr><td><strong>Signal</strong></td><td>An imported or declared channel such as IBI, ECG, PPG, respiration, accelerometry, or a generic sensor.</td><td>Signal lineage records the original source column behind each canonical analysis alias.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Designed studies.</strong> <strong>File &gt; New Study from Design</strong> creates a skeleton from protocol expectations: group layout, participant count, sessions, recording slots, and expected signal slots. During the fill phase, click the unfilled status cell, double-click the slot, right-click and choose <strong>Choose Source for Slot...</strong>, or drag a source onto the empty recording slot. NOVA bundle slots open a folder picker; choose the single NOVA session folder for that slot, or choose a project folder and then select the matching discovered session when the folder contains many sessions. The side panel reports filled and total slots so protocol completeness is visible without pretending empty slots are data.</p>
+      <div class="callout info">
+        <div class="callout-title">Unfilled slots are structure, not data</div>
+        <p>Empty designed slots stay visible in the tree, undo/redo like other structure edits, and preserve the planned protocol. They are skipped by batch processing, AI target selection, export readiness checks, BIDS export, shareable dataset export, and provenance artifacts. Legacy recordings from older studies that merely have no source path are treated as real recordings unless the study explicitly preserves empty design structure.</p>
+      </div>
+
+      <h3 id="stages">The Five Stages<a href="#stages" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Physiogazing guides you through a structured workflow. The current stage shows in the toolbar:</p>
+
+      <div class="pipeline" role="img" aria-label="Pipeline: Upload, Preprocess, QC, Review, Export">
+        <div class="pipeline-step animated"><span class="stage-chip upload">UPLOAD</span></div>
+        <div class="pipeline-step animated"><span class="stage-chip preprocess">PREPROCESS</span></div>
+        <div class="pipeline-step animated"><span class="stage-chip qa">QC</span></div>
+        <div class="pipeline-step animated"><span class="stage-chip review">REVIEW</span></div>
+        <div class="pipeline-step animated"><span class="stage-chip export">EXPORT</span></div>
+      </div>
+
+      <table>
+        <thead><tr><th>Stage</th><th>What Happens</th><th>How to Advance</th></tr></thead>
+        <tbody>
+        <tr><td><span class="stage-chip upload">UPLOAD</span></td><td>Load your data</td><td>Data loads successfully</td></tr>
+        <tr><td><span class="stage-chip preprocess">PREPROCESS</span></td><td>Select signals, define analysis segments, detect outliers</td><td><kbd>Ctrl</kbd>+<kbd>L</kbd>, Analysis Segments, then <kbd>F5</kbd></td></tr>
+        <tr><td><span class="stage-chip qa">QC</span></td><td>Compute retained QC evidence</td><td>Press <kbd>F6</kbd>; successful QC advances to REVIEW</td></tr>
+        <tr><td><span class="stage-chip review">REVIEW</span></td><td>Manual edits, scoped signal review, optional result refresh</td><td>Approve/reject signal-segment decisions</td></tr>
+        <tr><td><span class="stage-chip export">EXPORT</span></td><td>Export clean datasets</td><td>Press <kbd>Ctrl</kbd>+<kbd>E</kbd></td></tr>
+        </tbody>
+      </table>
+      <p>You can always go back. Made a mistake? Go back a stage, fix it, move forward again.</p>
+    </section>
+
+    <section class="search-context" id="part2-section">
+      <h2 id="part2">Part 2: The Workflow in Detail<a href="#part2" class="anchor" aria-label="Permalink">#</a></h2>
+
+      <h3 id="loading">Loading Data<a href="#loading" class="anchor" aria-label="Permalink">#</a></h3>
+
+      <h4>Finapres NOVA (CSV Bundles)</h4>
+      <p>The Finapres exports multiple CSVs per recording: Basic Nova, Advanced Hemodynamics, AT Derived, Markers, Region Markers. When you add a folder, the app groups them automatically by timestamp. One click loads the whole bundle.</p>
+      <div class="callout info">
+        <div class="callout-title">💡 Fun fact</div>
+        <p>Basic NOVA files can interleave pressure and IBI/HR measurements. The single-session processor keeps each signal on its own clock. Use timestamps when comparing signals. Check <strong>Import notes</strong> for unassigned rows.</p>
+      </div>
+
+      <h4>LabChart, EDF, ADInstruments, Generic CSV</h4>
+      <p>For non-Finapres files, the import dialog shows you a preview of the data and lets you tell the app what each column is (SBP, ECG, accelerometer X, etc.). If the file contains raw ECG, the app automatically detects R-peaks and derives IBI and heart rate signals so they flow into the same pipeline as Finapres data.</p>
+      <p>Supported formats:</p>
+      <table>
+        <thead><tr><th>Format</th><th>Extension</th><th>Notes</th></tr></thead>
+        <tbody>
+        <tr><td>Finapres NOVA</td><td><code>.csv</code> (bundle)</td><td>Auto-grouped by timestamp</td></tr>
+        <tr><td>LabChart</td><td><code>.mat</code></td><td>MATLAB export</td></tr>
+        <tr><td>ADInstruments</td><td><code>.adicht</code></td><td>Native binary (<code>adi-reader</code> bundled with the app)</td></tr>
+        <tr><td>EDF / EDF+C</td><td><code>.edf</code></td><td>Ordinary EDF and continuous EDF+ recordings are supported; annotations are extracted as markers. Discontinuous EDF+D is rejected rather than imported with flattened record gaps; convert it to a lossless format with explicit timestamps first.</td></tr>
+        <tr><td>Generic text</td><td><code>.csv</code>, <code>.tsv</code>, <code>.txt</code></td><td>Configurable delimiter, header, decimal separator</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="detection">Outlier Detection<a href="#detection" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Six candidate-flagging algorithms are available. Their performance is
+      sensor-, population-, protocol-, and artifact-dependent; none is a
+      universally best or independently validated choice for a new study.</p>
+      <table>
+        <thead><tr><th>Method</th><th>How It Works</th><th>Operational note</th></tr></thead>
+        <tbody>
+        <tr><td><strong>MAD</strong></td><td>Flags deviations from a rolling median using 1.4826 × rolling MAD</td><td>Local robust statistic; when MAD is effectively zero, a deterministic signal-magnitude and empirical-resolution floor is applied</td></tr>
+        <tr><td><strong>Z-Score</strong></td><td>Flags deviations from a rolling mean in rolling-SD units</td><td>Local mean and SD can themselves be influenced by extreme values</td></tr>
+        <tr><td><strong>Boxplot (IQR)</strong></td><td>Applies rolling Q1 − k×IQR and Q3 + k×IQR fences</td><td>A descriptive fence rule, not a distribution-free artifact classifier</td></tr>
+        <tr><td><strong>Hampel</strong></td><td>Uses the same scaled rolling-median/MAD decision and zero-variability floor as MAD, with an odd effective window</td><td>Software label retained for profile compatibility; not inherently more accurate than MAD</td></tr>
+        <tr><td><strong>NeuroKit2 SD</strong></td><td>Whole-series robust standardization via <code>nk.find_outliers</code>, fixed cutoff 3</td><td>Local window and threshold controls are ignored; library use does not establish study validity</td></tr>
+        <tr><td><strong>NeuroKit2 RR Fix</strong></td><td>One non-iterative Kubios-style classification pass per contiguous physiologic IBI run</td><td>Returns interval flags; gaps split runs, and corrected NeuroKit peak locations are not substituted</td></tr>
+        </tbody>
+      </table>
+      <p>The four local methods use these two controls; the two NeuroKit2
+      methods use the fixed behavior described above:</p>
+      <ul>
+        <li><strong>Window</strong> — How many neighboring beats to consider (bigger = smoother, smaller = more local)</li>
+        <li><strong>Threshold</strong> — How sensitive (lower = flags more, higher = flags less)</li>
+      </ul>
+      <p>Access settings via <strong>Analysis &gt; Detection Settings (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>)</strong>. You can create named profiles (e.g., "Aggressive", "Conservative") and assign different signals to different profiles.</p>
+
+      <h3 id="sandbox">The Correction Sandbox<a href="#sandbox" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Press <kbd>F8</kbd> to compare settings in the Correction Sandbox. A visual comparison is exploratory and does not establish detection accuracy; study settings should be justified prospectively or evaluated against suitable labelled data.</p>
+      <p><strong>Interactive tab</strong>: Adjust parameters with sliders and watch the cleaned signal update in real-time. Side-by-side raw vs. cleaned comparison.</p>
+      <p><strong>Multiverse tab</strong>: Compare detection methods at three sensitivity levels on the same plot. Treat this as a sensitivity analysis; choosing after viewing outcomes can introduce analytic flexibility and should be disclosed.</p>
+      <p><strong>Ask AI...</strong>: The optional assistant receives a bounded snapshot of study state, sandbox settings, comparison results, and local guidance. It has no artifact ground truth, and its suggestions can be wrong; use them as review prompts rather than evidence that a setting is valid.</p>
+
+      <h3 id="interpolation">Interpolation<a href="#interpolation" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>After detection, small gaps (where outliers were removed) can be filled:</p>
+      <table>
+        <thead><tr><th>Method</th><th>What It Does</th></tr></thead>
+        <tbody>
+        <tr><td><strong>Linear</strong></td><td>Straight line between neighbors</td></tr>
+        <tr><td><strong>PCHIP</strong></td><td>Shape-preserving cubic that preserves monotonicity on monotone data intervals; it can still alter variability estimates</td></tr>
+        <tr><td><strong>Monotone cubic</strong></td><td>Alias for PCHIP (Fritsch–Carlson monotone preservation)</td></tr>
+        <tr><td><strong>Cubic spline</strong></td><td>Smooth curve (can overshoot near sharp transitions)</td></tr>
+        <tr><td><strong>Quadratic</strong></td><td>Middle ground between linear and cubic</td></tr>
+        <tr><td><strong>None</strong></td><td>Leave the gaps as NaN</td></tr>
+        </tbody>
+      </table>
+      <p>Gaps are only filled when they meet both criteria:</p>
+      <ul>
+        <li>Shorter than <strong>max gap (seconds)</strong> — default 2.0 s</li>
+        <li>Shorter than <strong>max gap (beats)</strong> — default 3 beats</li>
+      </ul>
+      <p>Larger gaps are left alone. Science first.</p>
+
+      <h3 id="qc">Quality Control (QC)<a href="#qc" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Press <kbd>F6</kbd> to run the retained QC evidence checks:</p>
+      <table>
+        <thead><tr><th>Layer</th><th>What It Checks</th></tr></thead>
+        <tbody>
+        <tr><td><strong>NB: No Beat</strong></td><td>Was beat detection lost for beat-derived signals?</td></tr>
+        <tr><td><strong>PR: Physiologic Range</strong></td><td>Are retained cardiovascular values inside configured physiologic ranges?</td></tr>
+        <tr><td><strong>Rh: Rhythm</strong></td><td>Are IBI and beat-to-beat timing/rhythm changes plausible?</td></tr>
+        </tbody>
+      </table>
+      <p>Results appear in the Signals table as NB, PR, and Rh columns. Use <strong>Approve Signal + QC</strong> or <strong>Reject Signal + QC</strong> after inspecting the signal and its QC evidence.</p>
+      <p>NB, PR, and Rh QC masks are applied to segment statistics but the data is not deleted. Statistical outliers are controlled by the detection stage and reported separately.</p>
+
+      <h3 id="editing">Manual Editing<a href="#editing" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Sometimes the algorithm flags too much. Sometimes it misses something. Three tools in the toolbar:</p>
+      <ul>
+        <li><strong>Point mode</strong> — Click individual beats to toggle their exclusion</li>
+        <li><strong>Range mode</strong> — Drag across a time window to select, then Apply</li>
+        <li><strong>Lasso mode</strong> — Draw a freeform polygon around points, then Apply</li>
+      </ul>
+      <p>Every edit is undoable (<kbd>Ctrl</kbd>+<kbd>Z</kbd>, up to 500 levels).</p>
+
+      <h3 id="segments">Segments<a href="#segments" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Segments are named time windows for statistical analysis (e.g., "Baseline" from 0–300 s, "Tilt" from 300–600 s).</p>
+      <p>Define segments in the Segment Editor (right panel) or import a JSON file with <strong>File &gt; Load Segments</strong>. After QC completes for the open recording, Physiogazing refreshes the defined segments automatically. Use <kbd>F7</kbd> for a manual refresh.</p>
+      <p>Select a signal and click a segment in <strong>Segment Coverage</strong> to see its mean, included samples, exclusions, missing samples, and QC rule counts. One sample can trigger several QC rules. For a current recording-wide result, choose <strong>Inspect samples</strong> to see the timestamp, original value, analysis value, and inclusion decision for each row. Select <strong>Show included samples only</strong> and <strong>Copy shown rows</strong> to reproduce the mean from the analysis values. The green check in the Signals table records the reviewer's approval.</p>
+      <p>If you divide a segment into time bins, each bin has its own mean in Review and in the export. Click where segments overlap to choose the window by name and time. For a signal with a source delay, the plot and sample inspector show timestamps on that signal's clock. For example, a device that started 20 seconds later reaches the study's 40–50 second window at 20–30 seconds on its own clock.</p>
+      <p>Shared exclusions use the study clock too. Marking 20–30 seconds on that device’s trace saves 40–50 seconds in the editor. When reopening an older study with source delays, check the red exclusion bands against your notes before refreshing results or exporting. Earlier versions could save the times shown on the device instead.</p>
+      <p>Each segment gets its own column in the export: <code>sbp_mean_baseline_300s</code>, <code>ibi_sd_tilt_300s</code>, etc.</p>
+      <p><strong>Advanced segment-local processing:</strong> choose <strong>Analysis &gt; Segment-Local Processing (Advanced)</strong> to opt in to detection and interpolation on an independently copied, padded context for each segment. Statistics still use only the exact half-open segment window, and canonical recording arrays are not mutated. This mode currently accepts bounded rolling detectors without pre-filters; unsupported methods, source delays, mixed processing scopes, and incompatible manual point edits are blocked rather than silently falling back. Refresh Results after changing the mode. Recording-scope processing remains the default.</p>
+
+      <h3 id="poincare">Poincaré Plot<a href="#poincare" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>The bottom-left panel shows a return map: each beat's value plotted against the next beat's value. The identity line and SD1/SD2 ellipse are overlaid. Click a point to exclude it.</p>
+      <p>For IBI data, the plot can support visual review of pairwise structure. Points away from the main cloud are candidates for investigation, not proof of ectopy or detection artifact.</p>
+
+      <h3 id="pipeline-studio">Pipeline Studio <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd><a href="#pipeline-studio" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>A visual canvas for orchestrating your analysis as a graph: every stage (Ingest → Detection → QC → Review → Segments → Export) appears as a node, and the workflow guide highlights the next valid action based on what is currently dirty or stale. The studio is also where you save and reuse <strong>workflow presets</strong> and <strong>Tier 1 presets</strong> for repeated study designs.</p>
+      <p>New users can select <strong>First Study</strong> for an 11-step guided path: Input → Mapping → Signals → Detection → QC → Review → Segments → Results → Metadata → Validated Preview → Export. The progress strip shows the current safe action. Export stays blocked until the preview matches the current study and export options; any relevant change invalidates that checkpoint.</p>
+      <p>Double-click any node to open its settings dialog directly. The studio refuses to recommend a downstream node (e.g. "Show Segments") until upstream nodes (detection, QC) have run cleanly on the selected signals — it propagates stale state correctly, so a re-detection forces a re-QC.</p>
+      <p>Tier 1 raw-signal processing and Tier 2 beat/interval analysis are tracked as separate dependency layers. Re-running Tier 1 marks downstream derived features stale; re-running Tier 2 marks QC, review, segment statistics, and exports stale until they are refreshed.</p>
+      <div class="callout tip">
+        <div class="callout-title">💡 Quick check before export</div>
+        <p>Open <strong>Pipeline Studio</strong> to check which steps need a refresh. Review the selected signals and segment bounds, then use <strong>Inspect samples</strong> to verify the values behind a mean. Check the recording list and any warnings when you choose <strong>Export</strong>.</p>
+      </div>
+
+      <h3 id="compare">Compare Recordings <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd><a href="#compare" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Open a side-by-side view of multiple recordings in the same study. Plots are aligned by time-from-start or by labelled segment; per-segment statistics appear in a comparison table. Useful for: pre/post within a participant, baseline vs. tilt across participants, condition A vs. condition B in cross-over designs.</p>
+
+      <h3 id="peak-edit">Peak Editing for Raw Waveforms <kbd>F10</kbd><a href="#peak-edit" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>When a recording contains raw ECG, PPG, or respiratory waveforms, <strong>Tier 1 Peak-Edit Mode (<kbd>F10</kbd>)</strong> lets you correct detected beats directly on the trace:</p>
+      <ul>
+        <li><kbd>N</kbd> — mark the selected peak as <strong>Normal</strong></li>
+        <li><kbd>E</kbd> — mark the selected peak as <strong>Ectopic</strong></li>
+        <li><kbd>A</kbd> — mark the selected peak as <strong>Artifact</strong></li>
+        <li><kbd>Delete</kbd> — remove the peak entirely</li>
+        <li>Click an empty spot inside the waveform to <strong>add</strong> a peak</li>
+      </ul>
+      <p>Annotations survive re-running detection and are preserved across study save/load.</p>
+    </section>
+
+    <section class="search-context" id="part3-section">
+      <h2 id="part3">Part 3: Exporting<a href="#part3" class="anchor" aria-label="Permalink">#</a></h2>
+
+      <h3 id="session-export">Session Export <kbd>Ctrl</kbd>+<kbd>E</kbd><a href="#session-export" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Export the currently loaded recording. Choose one or more formats:</p>
+      <table>
+        <thead><tr><th>Format</th><th>Extension</th><th>Best For</th></tr></thead>
+        <tbody>
+        <tr><td><strong>CSV</strong></td><td><code>.csv</code></td><td>Everything. Universal.</td></tr>
+        <tr><td><strong>Long CSV</strong></td><td><code>_long.csv</code></td><td>One row per segment (for repeated-measures designs)</td></tr>
+        <tr><td><strong>Excel</strong></td><td><code>.xlsx</code></td><td>Colleagues who live in spreadsheets</td></tr>
+        <tr><td><strong>SPSS</strong></td><td><code>.sav</code></td><td>Statistical analysis in SPSS</td></tr>
+        <tr><td><strong>HTML</strong></td><td><code>.html</code></td><td>Quick visual inspection in a browser</td></tr>
+        <tr><td><strong>Markdown</strong></td><td><code>.md</code></td><td>Documentation, reports</td></tr>
+        </tbody>
+      </table>
+      <p>Every export includes:</p>
+      <ul>
+        <li>Session identity (participant, date, source file)</li>
+        <li>Per-signal per-segment statistics (mean, SD, median, min, max, eligible CV, plus Mena ARV for blood pressure or a separately named mean absolute successive difference for non-BP signals)</li>
+        <li>Count algebra (n_valid, n_excluded, n_missing, n_interpolated)</li>
+        <li>Interval-variability metrics (SDNN, RMSSD, pNN50, frequency-domain power, SD1/SD2), labelled HRV for ECG R-R intervals and PRV for pulse-derived intervals; PRV is not presumed interchangeable with ECG HRV</li>
+        <li>Detection settings used (method, window, threshold)</li>
+        <li>Signal lineage (which original column each alias maps to)</li>
+        <li>Study-structure lineage, including participant/session/recording identity and structural cohort path when groups are used</li>
+      </ul>
+      <p>For BIDS/shareable exports, right-click a recording and choose <strong>Edit Recording Metadata...</strong> to set SamplingFrequency, StartTime, device manufacturer/model/serial, and recording labels. Use <strong>Prefill Empty from Source</strong> to fill blank fields from source headers or stable time columns, and <strong>Apply common fields to similar recordings</strong> when the same device metadata applies across matching recordings.</p>
+
+      <h3 id="export-all">Generate Dataset – All Sessions <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd><a href="#export-all" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Merge results across all filled recordings in the study. Empty designed slots are skipped and counted separately so the exported dataset reflects only input data that actually exists.</p>
+
+      <h3 id="bids">BIDS Export <span style="font-weight:400;color:var(--muted);font-size:0.78em;">File &gt; Export BIDS</span><a href="#bids" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Generate a BIDS-targeted folder structure for data sharing. Export success is not a compliance result; review the optional official-validator report and resolve all errors before claiming BIDS compliance:</p>
+      <div class="code-block"><pre><code>my_study_bids/
+  dataset_description.json
+  participants.tsv
+  participants.json
+  sub-01/
+    ses-01/
+      beh/
+        sub-01_ses-01_task-tilt_physio.tsv.gz
+        sub-01_ses-01_task-tilt_physio.json</code></pre><button class="copy-btn" type="button" aria-label="Copy">Copy</button></div>
+      <p>When structural groups are present, BIDS participant metadata includes a <code>cohort</code> path such as <code>four/pair1</code>. Optional <code>group_levelN</code> columns can be included for per-level reconstruction. The existing demographics <code>group</code> column remains available for experimental/control labels and is not reused for structure.</p>
+
+      <h3 id="export-params">Select Export Parameters <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd><a href="#export-params" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>Control exactly which columns appear in every export. Toggle individual statistics on/off globally or per-signal. If you only care about mean and SD, uncheck everything else.</p>
+
+      <h3 id="ai-review">Post-Export AI Review<a href="#ai-review" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>After every export, the summary dialog shows a <strong>"Review with AI..."</strong> button. Click it and the AI Chat opens with your full study state plus a structured summary of what was just exported — files, row counts, warnings, issues, format outcomes, data hash. The AI reviews it all and tells you in plain language whether anything looks off before you share or publish.</p>
+    </section>
+
+    <section class="search-context" id="part-ai-section">
+      <h2 id="part-ai">Part 3b: AI Analysis Assistant<a href="#part-ai" class="anchor" aria-label="Permalink">#</a></h2>
+      <p>Physiogazing includes a multi-layered AI system that knows your exact study state — every detection setting, QC flag, burden statistic, segment result, and review decision. You don't need to explain anything; the app injects the context automatically.</p>
+      <blockquote>
+        <p>For comprehensive technical details, tool reference, architecture diagrams, and the developer self-improvement guide, see <a href="AI_COMPREHENSIVE_GUIDE.md">AI_COMPREHENSIVE_GUIDE.md</a>.</p>
+      </blockquote>
+
+      <h3 id="ai-getting-started">Getting Started with AI<a href="#ai-getting-started" class="anchor" aria-label="Permalink">#</a></h3>
+      <ol>
+        <li>Open <strong>Help &gt; AI Chat Settings</strong> and select a provider.
+          <ul>
+            <li>For <strong>Anthropic</strong>, paste your API key or set <code>PHYSIOGAZING_ANTHROPIC_API_KEY</code> before starting Physiogazing.</li>
+            <li>For <strong>OpenAI (Codex)</strong>, install the Codex CLI, run <code>codex login</code>, and choose <strong>Sign in with ChatGPT</strong> to use your ChatGPT plan.</li>
+          </ul>
+        </li>
+        <li><strong>That's it.</strong> Close the settings dialog and the AI is ready.</li>
+      </ol>
+      <p>AI Chat Settings fetches model choices when the dialog opens or you switch providers. It also checks Anthropic's catalog after you edit the key. Use <strong>Refresh</strong> beside the picker to check again. You can select a model or type its ID. Refreshing keeps your selection.</p>
+      <p><strong>Built-in Anthropic models</strong> include <code>claude-fable-5-2</code>, <code>claude-opus-5-5</code>, <code>claude-sonnet-5-5</code>, <code>claude-haiku-5-5</code>, <code>claude-fable-5</code>, <code>claude-opus-4-8</code>, <code>claude-sonnet-5</code> (default), <code>claude-haiku-4-5</code>, <code>claude-opus-4-6</code>, and <code>claude-sonnet-4-6</code>.</p>
+      <p>If an Anthropic lookup fails, the picker shows the last list fetched for the current key or the built-in choices. With <strong>OpenAI (Codex)</strong>, the picker uses the catalog reported by Codex. Select <strong>Codex default</strong> to follow the CLI's current default.</p>
+
+      <h3 id="ai-layers">Three Layers of AI<a href="#ai-layers" class="anchor" aria-label="Permalink">#</a></h3>
+      <table>
+        <thead><tr><th>Layer</th><th>Name</th><th>Provider Access</th><th>What It Does</th></tr></thead>
+        <tbody>
+        <tr><td><strong>1</strong></td><td>AI Guidance Prompt Export</td><td>No</td><td>Generates a Markdown prompt with your full study state to paste into any external LLM</td></tr>
+        <tr><td><strong>2</strong></td><td>In-App AI Chat</td><td>Anthropic API key or Codex CLI signed in with ChatGPT</td><td>Interactive advisor inside Physiogazing with tool-use actions</td></tr>
+        <tr><td><strong>3</strong></td><td>Autonomous Analysis</td><td>Same provider access as chat</td><td>AI plans, executes, and validates a full analysis pipeline</td></tr>
+        </tbody>
+      </table>
+
+      <h4>Layer 1: AI Guidance Prompt <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></h4>
+      <p>Generates a self-contained Markdown document you can paste into any external LLM (ChatGPT, Claude, Gemini). Useful when you don't have an API key, or when you want to use a specific model. The prompt contains:</p>
+      <ul>
+        <li>The app's full science reference (detection methods, retained QC evidence, frequency analysis, export rules)</li>
+        <li>Your complete study snapshot (settings, QC flags, burden stats, segment results)</li>
+        <li>Generated methods text and provenance records</li>
+        <li>Your question</li>
+      </ul>
+      <p>Click <strong>"Copy to Clipboard"</strong> and paste it into any chat interface. The LLM will respond as if it were a Physiogazing expert who has reviewed your entire study.</p>
+      <p><strong>Quick-question chips</strong> at the top let you ask common questions with one click: "Review my detection settings", "Interpret my QC flags", "Check if ready to export", "Is my BIDS metadata complete?"</p>
+      <details>
+        <summary>Options you can adjust</summary>
+        <ul>
+          <li><strong>Scope</strong> — Current recording, participant, full study, or export package</li>
+          <li><strong>Mode</strong> — Guidance (standard overview) or Forensic (exhaustive metadata and per-signal/per-segment summaries; neither mode embeds raw arrays)</li>
+          <li><strong>Include sections</strong> — Toggle science reference, state snapshot, methods text, provenance, export spec, segment tutorial, and readiness matrix on/off to control prompt size</li>
+          <li><strong>Privacy</strong> — Pseudonymize participant IDs and/or omit demographics</li>
+        </ul>
+      </details>
+      <p>Click <strong>"Chat with AI..."</strong> to hand off your question to the In-App AI Chat.</p>
+      <div class="callout info">
+        <div class="callout-title">🔒 No API key required</div>
+        <p>Nothing is sent anywhere — the prompt is generated locally.</p>
+      </div>
+
+      <h4>Layer 2: AI Chat <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd></h4>
+      <p>An interactive conversation panel inside Physiogazing. Ask a question, get an answer, ask a follow-up. The AI sees your current study state as a system message, so every response is grounded in your actual data.</p>
+      <p>The chat supports:</p>
+      <ul>
+        <li><strong>Request-dependent streaming.</strong> Normal tool-enabled sends return the full response so Physiogazing can validate proposals. Anthropic streams advisory, post-tool follow-up, and progress-report turns. Codex replies when the CLI finishes.</li>
+        <li><strong>Tool-use actions</strong> — the AI can propose concrete changes (adjust a threshold, approve or reject a signal, add a segment) and you confirm or skip each one with Apply/Skip buttons. The AI never makes changes without your explicit confirmation.</li>
+        <li><strong>Context refresh</strong> — click "Refresh Context" after making changes so the AI sees the updated state</li>
+        <li><strong>Progress reports</strong> — click "Progress Report" and the AI compares your current state to when you started (or last checked) and tells you what you've accomplished, where you stand, and what to do next</li>
+        <li><strong>Conversation persistence</strong> — save and load previous conversations</li>
+        <li><strong>Auto-trim</strong> — long conversations are automatically trimmed to stay within the model's context limit</li>
+      </ul>
+
+      <details>
+        <summary>Available tools (19 total)</summary>
+        <p>The AI can propose changes to detection settings (<code>set_detection_threshold</code>, <code>set_detection_method</code>, <code>set_detection_window</code>), interpolation (<code>set_interpolation_method</code>), signal/recording/segment review (<code>set_signal_review</code>, <code>set_segment_signal_review</code>, <code>set_segment_signal_review_bulk</code>, <code>set_recording_review</code>), user-defined exclusion regions (<code>set_user_exclusion_region</code>), segment management (<code>add_segment</code>, <code>remove_segment</code>), and pipeline execution (<code>run_detection</code>, <code>run_qc</code>, <code>compute_segments</code>). QC evidence is reviewed through signal approval/rejection. Each proposal surfaces as an Apply/Skip card you confirm explicitly. See the <a href="AI_COMPREHENSIVE_GUIDE.md#7-ai-tools-reference">AI Comprehensive Guide</a> for the full tool reference.</p>
+      </details>
+
+      <p>Typical questions:</p>
+      <ul>
+        <li>"Is my SBP burden acceptable for this protocol?"</li>
+        <li>"Why are some columns NaN in my export?"</li>
+        <li>"Should I adjust my detection threshold? Compare the current setting to alternatives."</li>
+        <li>"Run detection with threshold 2.5" (the AI proposes the tool call, you click Apply)</li>
+      </ul>
+
+      <h4>Layer 3: Autonomous Analysis <span style="font-weight:400;color:var(--muted);font-size:0.78em;">Help &gt; Autonomous Analysis</span></h4>
+      <p>The AI autonomously plans, executes, and validates a complete analysis pipeline. Configure the run and click <strong>Start</strong>:</p>
+      <ul>
+        <li><strong>Scope</strong> — Current recording, entire study, ingest from folder, export study, or evaluate agent</li>
+        <li><strong>Autonomy profile</strong> — <em>Recommended</em> (conservative, bounded retries, confirm-before-write) or <em>YOLO</em> (maximum autonomy, persistent memory, auto-confirm exports). YOLO shows a risk notice and requires explicit acknowledgement before it starts.</li>
+        <li><strong>Instructions</strong> — Free-text guidance for the AI (e.g., "Use MAD detection with threshold 2.5 for all BP signals")</li>
+        <li><strong>Clarification policy</strong> — When the AI pauses to ask you questions: <em>bounded questions</em> (default), <em>hard blocks only</em>, or <em>best effort, no questions</em></li>
+        <li><strong>Provider data-snippet consent</strong> — Unchecked by default. Enabling <em>Allow bounded raw signal or source-file snippets to be sent to the selected AI provider</em> permits up to 200 signal values, 200 source-file lines, or 50 lines / 5,000 characters for ingest classification. Snippets may contain sensitive research data. YOLO does not imply consent.</li>
+        <li><strong>Token budget</strong> — Frugal / Moderate / Generous / Unlimited / Custom (controls cost and context capacity)</li>
+      </ul>
+      <p>The autonomy system uses a <strong>planner / executor / critic</strong> loop: the LLM plans actions, deterministic code executes them, and a 6-layer validator checks every result. When the AI encounters ambiguity or risk (e.g., &gt;50% detection burden, ambiguous file grouping, export confirmation), it escalates to you with a specific question.</p>
+      <div class="callout warn">
+        <div class="callout-title">⚠ YOLO mode</div>
+        <p>YOLO mode is for research-preview stress testing of maximum autonomy. It can process signals unattended, make pipeline-state changes, auto-confirm exports, write files, consume API tokens, and store telemetry or autonomy memory. Treat its outputs as review aids, not validated behavior.</p>
+      </div>
+      <p><strong>Live log</strong> shows detailed AI text, actions, outcomes, and validator messages in real time while the run is active. <strong>Pause</strong>, <strong>Resume</strong>, and <strong>Stop</strong> controls let you intervene at any point. The persisted files opened by <strong>Open Full Trace</strong>—<code>~/.physiogazing/reports/latest_autonomy_trace.md</code> and <code>.jsonl</code>—are privacy-safe metadata traces, despite the button's historical label. They retain known action names, statuses, counters, token usage, and length/hash summaries rather than planner rationale, user messages, tool parameters/results, validator text, provider errors, or raw snippets.</p>
+      <p>Use <strong>Help &gt; Open Local AI Reports Folder</strong> to inspect local AI reports, traces, and metadata. Use <strong>Help &gt; Clear Local AI Reports</strong> to delete local AI interaction metadata, autonomy traces, run summaries, linked chat-session copies, linked autonomy journals, and AI report history without deleting studies, exports, diagnostics, settings, credentials, or support bundles. Use <strong>Help &gt; Clear Saved AI Chats</strong> to delete saved raw chat conversation JSON files for the current study or the no-study chat history folder. Use <strong>Help &gt; Open Autonomy Memory Folder</strong> or <strong>Help &gt; Clear Autonomy Memory</strong> to inspect or remove persisted YOLO/autonomy memory for the current study.</p>
+      <p>Use <strong>Help &gt; Method Cards</strong> for plain-language summaries of what each analysis stage does, what evidence it records, and what still requires study-specific validation.</p>
+      <p><strong>Terminal success</strong> is reached when: pipeline stage is REVIEW or EXPORT, retained QC evidence exists for selected signals, segment-scoped QC evidence exists when analysis segments are defined, and all selected signals have been reviewed (approved or rejected).</p>
+      <p>See the <a href="AI_COMPREHENSIVE_GUIDE.md#4-layer-3-autonomous-analysis">AI Comprehensive Guide</a> for full details on the autonomy architecture, 5-layer memory system, validation layers, budget profiles, ingest/export/evaluation modes, and the complete tool set.</p>
+
+      <h3 id="ai-contextual">Contextual AI Entry Points<a href="#ai-contextual" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>You don't always need to go through the menu. The AI appears where you need it:</p>
+      <ul>
+        <li><strong>Signals table</strong> -- "Interpret Signal QC" opens AI Guidance pre-filled to explain no-beat, range, and rhythm evidence</li>
+        <li><strong>Export Summary</strong> — "Review with AI" opens AI Chat with your export results pre-loaded</li>
+        <li><strong>Correction Sandbox (<kbd>F8</kbd>)</strong> — "Ask AI..." opens AI Chat with sandbox context (tools disabled, AI advises only)</li>
+        <li><strong>AI Assist tab</strong> — Right panel tab with embedded AI Chat for the current recording</li>
+        <li><strong>Toolbar</strong> — "Ask AI" button opens AI Guidance directly</li>
+      </ul>
+
+      <h3 id="ai-privacy">Privacy<a href="#ai-privacy" class="anchor" aria-label="Permalink">#</a></h3>
+      <ul>
+        <li><strong>AI Guidance (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>)</strong> sends nothing anywhere. The prompt is generated locally and you control where you paste it.</li>
+        <li><strong>AI Chat (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>)</strong> and <strong>Autonomous Analysis</strong> send pseudonymized, path-redacted summary context and messages to the selected provider by default. Ordinary chat does not expose raw arrays.</li>
+        <li><strong>Source provenance</strong> sent to a provider uses labels such as <code>source_001</code>. Physiogazing does not expose even source basenames because filenames can contain participant, site, or date identifiers.</li>
+        <li><strong>Bounded autonomy exception:</strong> Raw signal values and source-file contents remain unavailable unless you explicitly enable the provider data-snippet consent option. Once enabled, bounded snippets are sent to the configured provider as untrusted data and can contain participant or source content. Raw snippet payloads are omitted from serialized local autonomy trace/history and replaced with an omission marker plus non-reversible length/hash metadata. The LLM interaction JSONL is likewise metadata-only. Inspect or delete local traces with <strong>Open Local AI Reports Folder</strong> / <strong>Clear Local AI Reports</strong>; support bundles exclude provider prompt logs and saved chats.</li>
+        <li><strong>API keys</strong> are held in memory for this session. Environment-variable keys are not persisted, and surfaced exceptions are sanitized to redact key patterns.</li>
+        <li>The Codex CLI manages ChatGPT sign-in for desktop OpenAI. Anthropic accepts its own API key.</li>
+        <li><strong>Chat history</strong> is saved only when you choose to save it, either from the chat window or when closing after confirming the save prompt. Saved chat JSON files live in a <code>.physiogazing-study-chat/</code> folder alongside your study file, or in the app chat-history folder when no study is open. Clear them from <strong>Help &gt; Clear Saved AI Chats</strong>.</li>
+        <li><strong>Autonomy memory</strong> (YOLO mode) is stored in <code>.physiogazing-autonomy/</code> alongside your study file. It contains strategy notes, run journals, study-specific lessons, and generalizable analysis lessons, not signal arrays. Inspect it from <strong>Help &gt; Open Autonomy Memory Folder</strong> and remove it from <strong>Help &gt; Clear Autonomy Memory</strong>.</li>
+        <li><strong>Local AI reports</strong> live under <code>~/.physiogazing/reports/</code>. LLM interaction logs store call metadata such as model, token counts, message lengths, and tool names, not full prompt or response text. Persisted autonomy traces likewise contain privacy-safe action/status/counter and length/hash metadata, while the detailed live view is ephemeral. Clear report artifacts from <strong>Help &gt; Clear Local AI Reports</strong> when you no longer need them.</li>
+      </ul>
+    </section>
+
+    <section class="search-context" id="shortcuts-section">
+      <h2 id="shortcuts">Part 4: Keyboard Shortcuts<a href="#shortcuts" class="anchor" aria-label="Permalink">#</a></h2>
+
+      <div class="shortcut-filter-wrap">
+        <input id="shortcut-filter" class="shortcut-filter" type="search" placeholder="Filter shortcuts…" aria-label="Filter keyboard shortcuts" autocomplete="off" spellcheck="false">
+        <span class="shortcut-count" id="shortcut-count"></span>
+      </div>
+
+      <h4>Study &amp; file</h4>
+      <table>
+        <thead><tr><th>Action</th><th>Shortcut</th></tr></thead>
+        <tbody>
+        <tr><td>New Study</td><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td></tr>
+        <tr><td>Open Study</td><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td></tr>
+        <tr><td>Save Study</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td></tr>
+        <tr><td>Close Study</td><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td></tr>
+        <tr><td>Add Data Folder</td><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td></tr>
+        <tr><td>Add Files</td><td><kbd>Ctrl</kbd>+<kbd>I</kbd></td></tr>
+        <tr><td>Print</td><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td></tr>
+        <tr><td>Quit</td><td><kbd>Ctrl</kbd>+<kbd>Q</kbd></td></tr>
+        </tbody>
+      </table>
+
+      <h4>Analysis &amp; pipeline</h4>
+      <table>
+        <thead><tr><th>Action</th><th>Shortcut</th></tr></thead>
+        <tbody>
+        <tr><td>Signal Selection</td><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td></tr>
+        <tr><td>Detection Settings</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td></tr>
+        <tr><td>Pipeline Studio</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd></td></tr>
+        <tr><td>Run Detection</td><td><kbd>F5</kbd></td></tr>
+        <tr><td>Run QC</td><td><kbd>F6</kbd></td></tr>
+        <tr><td>Compute Segments</td><td><kbd>F7</kbd></td></tr>
+        <tr><td>Correction Sandbox</td><td><kbd>F8</kbd></td></tr>
+        <tr><td>Synthetic pipeline test (developer checkout only)</td><td><kbd>F9</kbd></td></tr>
+        <tr><td>Tier 1 Peak-Edit Mode</td><td><kbd>F10</kbd></td></tr>
+        <tr><td>Compare Recordings</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td></tr>
+        <tr><td>Undo</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td></tr>
+        <tr><td>Redo</td><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td></tr>
+        </tbody>
+      </table>
+
+      <h4>Export</h4>
+      <table>
+        <thead><tr><th>Action</th><th>Shortcut</th></tr></thead>
+        <tbody>
+        <tr><td>Export This Session</td><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td></tr>
+        <tr><td>Generate Dataset (all sessions)</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td></tr>
+        <tr><td>Select Export Parameters</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd></td></tr>
+        </tbody>
+      </table>
+
+      <h4>AI</h4>
+      <table>
+        <thead><tr><th>Action</th><th>Shortcut</th></tr></thead>
+        <tbody>
+        <tr><td>AI Guidance Prompt Export</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td></tr>
+        <tr><td>AI Chat</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd></td></tr>
+        </tbody>
+      </table>
+
+      <h4>Peak editing <span style="font-weight:400;color:var(--muted);font-size:0.78em;">(when a recording is loaded)</span></h4>
+      <table>
+        <thead><tr><th>Action</th><th>Shortcut</th></tr></thead>
+        <tbody>
+        <tr><td>Mark peak Normal</td><td><kbd>N</kbd></td></tr>
+        <tr><td>Mark peak Ectopic</td><td><kbd>E</kbd></td></tr>
+        <tr><td>Mark peak Artifact</td><td><kbd>A</kbd></td></tr>
+        <tr><td>Delete peak</td><td><kbd>Delete</kbd></td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 Inside this guide</div>
+        <p>Press <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> to focus the search box. <kbd>Esc</kbd> clears the search. The right-side scroll progress bar reflects how far you've read.</p>
+      </div>
+    </section>
+
+    <section class="search-context" id="part5-section">
+      <h2 id="part5">Part 5: Technical Reference<a href="#part5" class="anchor" aria-label="Permalink">#</a></h2>
+
+      <h3 id="per-segment-stats">Statistics Computed Per Segment<a href="#per-segment-stats" class="anchor" aria-label="Permalink">#</a></h3>
+      <p><strong>Time-domain:</strong></p>
+      <ul>
+        <li>Mean and SD; coefficient of variation (CV = 100 &times; SD/mean) only for a known ratio-scale signal category or a signal explicitly documented as ratio scale, and only when all retained values are nonnegative and their mean is strictly positive</li>
+        <li><code>cv_eligible</code> and <code>cv_eligibility_source</code> record the ratio-scale decision; <code>cv_note</code> explains an unavailable CV when applicable. A true <code>cv_eligible</code> value does not override the retained-value and positive-mean checks.</li>
+        <li>Mena ARV only for blood-pressure signals, with mean absolute successive difference separately named for non-BP signals</li>
+        <li>Median, Min, Max, Range</li>
+        <li>Count algebra: <code>n_total</code>, <code>n_valid</code>, <code>n_excluded</code>, <code>n_missing_anchor</code>, <code>n_interpolated</code>, <code>pct_valid</code></li>
+      </ul>
+      <p><strong>PRV metrics (IBI signals only; eligibility gates differ by metric family):</strong></p>
+      <ul>
+        <li>Time domain requires at least 30 retained physiologic intervals: MeanRR; MeanHR = 60000 / mean retained IBI; separately reported mean instantaneous pulse rate = mean(60000 / IBI); SDNN, RMSSD, pNN50, pNN20</li>
+        <li>Frequency domain (configured default requires at least 300 s, at least 80% effective native-time coverage, and a maximum native-time gap no longer than 5 s): VLF, LF, HF power; LF/HF ratio; normalized units</li>
+        <li>Nonlinear metrics have their own gates: direct retained-pair SD1/SD2 require enough eligible pairs for sample dispersion; ApEn and SampEn require at least 250 contiguous retained intervals; DFA alpha1/alpha2 use separate 64/256-interval software gates. These gates are not validation of estimate reliability.</li>
+      </ul>
+      <p><strong>BPV (blood pressure signals):</strong></p>
+      <ul>
+        <li>Time-domain: BP signals include Mena ARV; non-BP signals use a separately named, sampling-rate-dependent mean absolute successive difference</li>
+        <li>Frequency domain: VLF, LF, HF power in mmHg²; LF/HF ratio; normalized units</li>
+      </ul>
+      <p><strong>Stationarity:</strong> The Augmented Dickey–Fuller test is run on the earliest longest contiguous finite run. Rejection of its unit-root null supports a stationary label under the configured test; failure to reject is inconclusive, not proof of nonstationarity. Constant series are handled by a separate direct stationary classification; failed or unavailable tests remain inconclusive.</p>
+      <p><strong>Bootstrap CI:</strong> Circular block-bootstrap percentile intervals (configured default n=1000, 95% CI). Non-finite observations partition independent finite runs, and blocks never cross those gaps. Every run must contain at least two blocks of the declared length; the implementation does not shrink blocks per run. For fragmented input, recognized built-in location/dispersion statistics are accepted as gap-invariant, while a custom callable requires an explicit <code>statistic_gap_invariant</code> attestation. Any non-finite point estimate or replicate fails closed without a percentile interval. Assumptions about dependence and stationarity still require protocol-level review.</p>
+
+      <h3 id="freq-method">Frequency-Domain Method<a href="#freq-method" class="anchor" aria-label="Permalink">#</a></h3>
+      <ul>
+        <li>Configured interpolation to nominal uniform 4 Hz sampling (PCHIP by default)</li>
+        <li>Global mean subtraction removes the zero-frequency (DC) component before Welch estimation; it does not guarantee against spectral leakage</li>
+        <li>Welch periodogram (up to nperseg=512, configured noverlap=256 scaled for shorter records, Hann window, linear detrend per segment)</li>
+        <li>Band power uses trapezoidal integration with interpolated edges. PRV bands are VLF &lt;0.04, LF 0.04–0.15 and HF 0.15–0.40 Hz. Finometer-oriented BPV bands are VLF 0.01–0.04, LF 0.04–0.15 and HF 0.15–0.45 Hz.</li>
+        <li>PRV VLF from records of five minutes or less is reported only with a warning and should not receive physiological interpretation</li>
+        <li>Effective native-time coverage is the minimum of retained-row coverage and retained-time-span coverage against the supplied reference axis</li>
+        <li>Without a reference axis, effective coverage is explicitly 100% because omissions cannot be inferred from irregular event timestamps alone; the independent maximum-gap gate still applies</li>
+        <li>Cadence-derived coverage is descriptive only on irregular beat/event axes; it is not part of the effective-coverage gate</li>
+        <li>Spectra are ineligible below the configured duration/effective-coverage gates or when the maximum native-time gap exceeds the configured limit (default 5 s)</li>
+      </ul>
+
+      <h3 id="qc-thresholds">QC Thresholds (Default)<a href="#qc-thresholds" class="anchor" aria-label="Permalink">#</a></h3>
+      <table>
+        <thead><tr><th>Parameter</th><th>Value</th><th>Source</th></tr></thead>
+        <tbody>
+        <tr><td>SBP range</td><td>50–300 mmHg</td><td>Li et al. 2009 upper bound; local lower-bound adaptation</td></tr>
+        <tr><td>DBP range</td><td>20–200 mmHg</td><td>Li et al. 2009 lower bound; local upper-bound adaptation</td></tr>
+        <tr><td>MAP range</td><td>30–200 mmHg</td><td>Li et al. 2009</td></tr>
+        <tr><td>HR range</td><td>20–200 bpm</td><td>Li et al. 2009 artifact-model boundary</td></tr>
+        <tr><td>IBI range</td><td>Configured Tier 1 range; adult default 300–2000 ms</td><td>Adult default equals 30–200 bpm</td></tr>
+        <tr><td>Pulse pressure</td><td>20–150 mmHg</td><td>Li et al. 2009 lower bound; local upper-bound adaptation</td></tr>
+        <tr><td>Delta SBP max</td><td>20 mmHg/beat</td><td>jSQI threshold</td></tr>
+        <tr><td>Delta DBP max</td><td>20 mmHg/beat</td><td>jSQI threshold</td></tr>
+        <tr><td>Hampel window</td><td>11 beats</td><td>Odd, centered</td></tr>
+        <tr><td>Hampel nsigma</td><td>3.0</td><td>Configurable software default</td></tr>
+        <tr><td>CO tolerance</td><td>5%</td><td>Modelflow consistency</td></tr>
+        <tr><td>SVR tolerance</td><td>10%</td><td>Modelflow consistency</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="tier1">Tier 1 Processing (Raw Signals)<a href="#tier1" class="anchor" aria-label="Permalink">#</a></h3>
+      <p><strong>Read coverage in two stages.</strong> Waveform quality describes the sensor input. Check how many intervals Tier 1 retained and how much recording time they represent. Then check how many of those derived samples entered your segment. A segment can include all available samples even when most of the recording was discarded. Open the warning details and inspect the markers when either count or time coverage is below 80%. This prompt does not determine study eligibility.</p>
+      <p>Beat and pulse exports retain detected events for inspection. The columns <code>tier1_interval_included</code> and <code>tier1_rate_included</code> show whether the interval ending at each event entered the derived series. The first event has no prior interval. Subsequent QC and segment exclusions can reduce the counts further.</p>
+      <p>When you import a file with raw continuous waveforms (ECG, respiratory, PPG, accelerometry, gyroscopy, or any generic sensor), the app runs Tier 1 automatically. Each signal type has a dedicated pipeline:</p>
+      <p>Tier 1 produces two different kinds of downstream material: beat or breath interval streams that can feed Tier 2 interval analysis, and epoch-level features that are reviewed and exported as features. Epoch features do not silently masquerade as beat intervals.</p>
+
+      <details open>
+        <summary>ECG raw waveform</summary>
+        <ol>
+          <li>Signal quality assessment (per-window SNR, saturation, baseline wander, lead-off, flatline)</li>
+          <li>The default NeuroKit cleaner uses a fifth-order 0.5 Hz high-pass filter. The edge guard controls which boundary candidates are reviewed.</li>
+          <li>Optional powerline removal at 50 or 60 Hz applies to the default NeuroKit route. Other methods use their own preprocessing.</li>
+          <li>R-peak detection (NeuroKit2; algorithms: <code>neurokit</code>, <code>pantompkins1985</code>, <code>hamilton2002</code>, <code>engzeemod2012</code>, <code>elgendi2010</code>, <code>kalidas2017</code>)</li>
+          <li>The default route checks repeated competing candidates and gaps before deriving beat intervals. Inspect extra markers, especially around noisy sections and irregular rhythms. Excluded intervals break successive pairs in the Poincaré view.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>Respiratory waveform</summary>
+        <ol>
+          <li>Signal quality assessment</li>
+          <li>Review the effective method and belt preset. The selected route determines preprocessing and which settings apply.</li>
+          <li>The belt peak detector checks local prominence and the original waveform to reduce duplicate breaths from secondary deflections. Inspect flat stretches and unusual waveforms. Verify transfer to other sensors such as impedance respiration separately.</li>
+          <li>Breath interval and breath rate derivation with annotations (Normal / Suspect / Long / Artifact)</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>PPG (Photoplethysmography)</summary>
+        <ol>
+          <li>Signal quality assessment (warns if sampling rate &lt; 16 Hz)</li>
+          <li>Automatic polarity detection (inverted sensors auto-corrected)</li>
+          <li>NeuroKit2 Elgendi uses its own 0.5–8 Hz filter and moving-average peak detector. The configurable legacy SciPy route uses 0.5–5.0 Hz by default.</li>
+          <li>Below 50 Hz, peak search can use a denser, linearly interpolated grid. This requires good waveform quality or repeated pulse structure. The final marker times remain on native samples. Check low-rate PPG against an independent reference during movement. Even a good waveform rating can accompany a large rate error.</li>
+          <li>Configured pulse-distance enforcement and raw-waveform peak refinement; the legacy path separately applies a 200 ms secondary-peak rule</li>
+          <li>PPI/HR derivation with beat annotations (Normal / Ectopic / Artifact)</li>
+        </ol>
+        <p><em>Note:</em> PPG pulse timing and PRV are not assumed interchangeable with ECG R-R timing or HRV. Agreement and bias depend on sensor, site, motion, detector, population, and protocol.</p>
+      </details>
+
+      <details>
+        <summary>Accelerometry</summary>
+        <ol>
+          <li>Signal quality assessment per axis</li>
+          <li>High-pass gravity removal (0.5 Hz, applied once to full signal for filter stability)</li>
+          <li>Per-epoch features (default 5 s): RMS per axis, vector magnitude √(x² + y² + z²), activity counts</li>
+          <li>Axis inference from column names (supports <code>Accel_X</code>, <code>AccelX</code>, <code>Accel0</code> conventions)</li>
+          <li>Cross-device axis mixing detection (warns if axes come from different sensors)</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>Gyroscopy &amp; generic raw signals</summary>
+        <p><strong>Gyroscopy:</strong> Per-epoch RMS features (same structure as accelerometry, without gravity removal).</p>
+        <p><strong>Generic raw signals</strong> (light sensors, EDA, or unrecognized types): Per-epoch RMS with configurable epoch duration (default 10 s). Unit metadata preserved from source.</p>
+      </details>
+
+      <p>Configure via <strong>Analysis &gt; Tier 1 Settings</strong>. Re-run via <strong>Analysis &gt; Re-run Tier 1 Processing</strong>.</p>
+      <div class="callout info">
+        <div class="callout-title">Epoch features stay epoch-level</div>
+        <p>Accelerometry, gyroscopy, and generic raw-sensor outputs are produced per epoch. If Tier 2 beat detection needs an interval series and only epoch features exist, the app skips that Tier 2 beat path for the signal instead of fabricating beats or falling back to unrelated data. The Tier 1 features remain available for review, segment summaries, provenance, and export.</p>
+      </div>
+
+      <h3 id="workflow-architecture">Workflow Architecture<a href="#workflow-architecture" class="anchor" aria-label="Permalink">#</a></h3>
+      <p>The hardened workflow is layered so each stage consumes only validated upstream artifacts and marks dependent results stale when inputs change.</p>
+      <table>
+        <thead><tr><th>Layer</th><th>Owns</th><th>Integrity rule</th></tr></thead>
+        <tbody>
+        <tr><td><strong>Study structure</strong></td><td>Groups, participants, sessions, recordings, unfilled design slots, signal slots</td><td>Structure is visible and undoable. Unfilled designed slots are counted as planned structure, not as analyzable recordings.</td></tr>
+        <tr><td><strong>Ingest</strong></td><td>Source files, parser profiles, column mappings, signal aliases</td><td>Every loaded signal keeps lineage to its source path and source column.</td></tr>
+        <tr><td><strong>Tier 1</strong></td><td>Raw waveform processing, peaks, intervals, breath intervals, epoch features</td><td>Signal-specific pipelines produce explicit artifacts; epoch features stay separate from interval streams.</td></tr>
+        <tr><td><strong>Tier 2</strong></td><td>Outlier detection, beat/interval correction, HRV/PRV metrics</td><td>Runs only on valid interval-like inputs. Missing or incompatible upstream data is surfaced as skipped or unavailable, not silently substituted.</td></tr>
+        <tr><td><strong>QC and review</strong></td><td>Quality flags, manual exclusions, peak edits, correction decisions</td><td>Review state is tied to the artifact hash it reviewed. Changing upstream data makes downstream review stale.</td></tr>
+        <tr><td><strong>Segments</strong></td><td>Analysis windows and per-segment summaries</td><td>Segment statistics are derived from the current reviewed data only.</td></tr>
+        <tr><td><strong>Export and provenance</strong></td><td>CSV, Excel, SPSS, HTML, Markdown, BIDS, shareable datasets</td><td>Exports include only filled recordings, preserve structure lineage, record processing settings, and carry source-to-output lineage.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="precision">Export Decimal Precision<a href="#precision" class="anchor" aria-label="Permalink">#</a></h3>
+      <table>
+        <thead><tr><th>Metric Type</th><th>Decimals</th></tr></thead>
+        <tbody>
+        <tr><td>Central tendency (mean, median, min, max)</td><td>3</td></tr>
+        <tr><td>Dispersion (SD; BP ARV; non-BP mean absolute successive difference)</td><td>3</td></tr>
+        <tr><td>Eligible coefficient of variation</td><td>2</td></tr>
+        <tr><td>Percentages</td><td>2</td></tr>
+        <tr><td>PRV/BPV frequency power</td><td>4</td></tr>
+        <tr><td>Bootstrap CI</td><td>4</td></tr>
+        <tr><td>Integer counts</td><td>0</td></tr>
+        <tr><td>Segment times</td><td>3</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="file-structure">File Structure<a href="#file-structure" class="anchor" aria-label="Permalink">#</a></h3>
+      <div class="code-block"><pre><code>my_study.nova-study          # Study file (JSON: metadata + analysis state)
+my_data/
+  2024-01-15_10.30.00/       # Finapres session folder
+    Basic Nova.csv
+    Advanced_Hemodynamics.csv
+    Markers.csv
+  recording_001.edf           # EDF recording
+  experiment.mat              # LabChart export</code></pre><button class="copy-btn" type="button" aria-label="Copy">Copy</button></div>
+      <p>The <code>.nova-study</code> file references source data files by path. If you move files, use <strong>File &gt; Study Settings &gt; Relink</strong> to update the paths.</p>
+    </section>
+
+    <section class="search-context" id="tips-section">
+      <h2 id="tips">Part 6: Tips and Tricks<a href="#tips" class="anchor" aria-label="Permalink">#</a></h2>
+
+      <div class="callout tip">
+        <div class="callout-title">Justify detection settings</div>
+        <p>Software defaults are starting configurations, not validated optima. Review candidate flags and pre-specify or evaluate detector settings for the sensor, population, protocol, and artifact definition.</p>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">Use the sandbox</div>
+        <p>The Correction Sandbox (<kbd>F8</kbd>) lets you experiment without committing. The multiverse tab is especially useful for deciding between methods.</p>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">Segment early</div>
+        <p>Define your segments before detection so you can see per-segment statistics update as you tweak settings.</p>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">Check the Poincaré plot</div>
+        <p>For IBI data, use the return map as one visual review aid. Unusual pair-cloud points need contextual review and do not by themselves identify ectopy or a detection artifact.</p>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">Approve signals individually</div>
+        <p>The signal review panel lets you approve or reject each signal independently. Rejected signals are excluded from export.</p>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">Batch process</div>
+        <p>For studies with 50+ recordings, use <strong>Analysis &gt; Run Study Batch Detection</strong>. The app processes everything sequentially and reports a summary.</p>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">Export parameter selection matters</div>
+        <p>Use <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> to configure which statistics appear in your export before you generate it. Cleaner exports, fewer columns to wade through.</p>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">Lean on the Pipeline Studio</div>
+        <p>Open it (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>) when a study has unfamiliar state — the workflow guide highlights exactly which stage is dirty or stale and recommends the next valid action. Re-running an upstream stage automatically flips downstream stages to STALE so nothing exports against inconsistent state.</p>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">What the developer simulation checks</div>
+        <p>With the source checkout and test dependencies, <strong>Developer &gt; Synthetic Pipeline Test</strong> (<kbd>F9</kbd>) processes generated signals. Its verdict says nothing about your recording, QC decisions, or export. Installed versions omit this developer tool.</p>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">Annotate raw waveforms inline</div>
+        <p>For ECG/PPG/respiratory data, <kbd>F10</kbd> puts you in Tier 1 Peak-Edit Mode — press <kbd>N</kbd> / <kbd>E</kbd> / <kbd>A</kbd> on a selected peak to mark Normal/Ectopic/Artifact, or <kbd>Delete</kbd> to remove it. Edits survive re-detection and study reloads.</p>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">Compare recordings side-by-side</div>
+        <p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> aligns multiple recordings by time-from-start or segment label, with per-segment statistics in a comparison table. Useful for pre/post, baseline-vs-condition, or cross-participant inspection.</p>
+      </div>
+    </section>
+
+    <p class="no-results" id="no-results">No matches in the current page. Try fewer or different terms.</p>
+
+    <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top" title="Back to top">↑</button>
+
+    <div class="modal-backdrop" id="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="shortcuts-modal-title">⌨ Keyboard Shortcuts</h3>
+          <button class="modal-close" type="button" aria-label="Close" data-modal-close>×</button>
+        </div>
+        <div class="modal-body" id="shortcuts-modal-body">
+          <!-- populated at runtime from the shortcut tables -->
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>This guide reflects the research-preview build. For deeper technical references see <a href="AI_COMPREHENSIVE_GUIDE.md">AI_COMPREHENSIVE_GUIDE.md</a>, <a href="../EXPORT_AND_SEGMENT_SPECIFICATION.md">EXPORT_AND_SEGMENT_SPECIFICATION.md</a>, and <a href="../SEGMENT_JSON_TUTORIAL.md">SEGMENT_JSON_TUTORIAL.md</a>.</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // ---- Glossary definitions (auto-wrapped into the prose) --------
+  // Each entry: { term: regex match, term_display, definition }
+  const GLOSSARY = [
+    ["IBI", "IBI", "Inter-Beat Interval — time in milliseconds between consecutive detected events. ECG R–R intervals support HRV; pulse-derived intervals support PRV and are not assumed equivalent to ECG HRV."],
+    ["PRV", "PRV", "Pulse Rate Variability — beat-to-beat changes in pulse interval, typically derived from PPG. Conceptually similar to HRV but measured at the pulse, not the R-wave."],
+    ["BPV", "BPV", "Blood Pressure Variability — beat-to-beat fluctuations in systolic / diastolic / mean arterial pressure."],
+    ["HRV", "HRV", "Heart Rate Variability — variation in time between consecutive heartbeats; computed from ECG R-peaks."],
+    ["RMSSD", "RMSSD", "Root Mean Square of Successive Differences — a short-term interval-variability measure. In controlled ECG-HRV settings it is often associated with vagally mediated modulation, but it is not a direct measure of parasympathetic tone; Physiogazing computes it only across retained adjacent intervals."],
+    ["SDNN", "SDNN", "Standard Deviation of NN Intervals — overall HRV magnitude across a recording or segment."],
+    ["pNN50", "pNN50", "Eligible genuine successive retained IBI differences above 50 ms divided by the number K of those eligible pairs; excluded and over-gap rows are not bridged."],
+    ["pNN20", "pNN20", "Eligible genuine successive retained IBI differences above 20 ms divided by the same eligible-pair denominator K; excluded and over-gap rows are not bridged."],
+    ["ApEn", "ApEn", "Approximate Entropy — a parameter- and length-dependent regularity statistic; values are comparable only under matched computation settings."],
+    ["SampEn", "SampEn", "Sample Entropy — self-matches are excluded; estimates still depend on record length and parameter choices."],
+    ["DFA", "DFA", "Detrended Fluctuation Analysis — estimates scale-dependent fluctuation exponents in an interval series (alpha1 over shorter configured scales, alpha2 over longer configured scales)."],
+    ["SD1", "SD1", "Sample dispersion perpendicular to the identity line in the directly rotated cloud of valid adjacent IBI pairs."],
+    ["SD2", "SD2", "Sample dispersion parallel to the identity line in the directly rotated cloud of valid adjacent IBI pairs."],
+    ["VLF", "VLF", "Very Low Frequency power: PRV &lt;0.04 Hz; default Finometer-oriented BPV 0.01–0.04 Hz. Short-record PRV VLF is not physiologically interpreted."],
+    ["MAD", "MAD", "Median Absolute Deviation — robust scatter measure; the basis of the MAD and Hampel outlier detectors."],
+    ["jSQI", "jSQI", "Jump Signal Quality Index — beat-to-beat plausibility check on BP derivatives; flags implausibly large per-beat jumps."],
+    ["BIDS", "BIDS", "Brain Imaging Data Structure — community standard for organizing shared data. Physiogazing targets BIDS structure; compliance is conditional on a clean official-validator result."],
+    ["YOLO", "YOLO", "Maximum-autonomy mode for the AI agent: persistent memory, auto-confirms exports, runs without per-step approval. Treat outputs as review aids."],
+    ["OAuth", "OAuth", "Open Authorization. The Codex CLI manages the ChatGPT OAuth sign-in used by OpenAI (Codex)."],
+    ["PCHIP", "PCHIP", "Piecewise Cubic Hermite Interpolating Polynomial — a shape-preserving cubic interpolator that preserves monotonicity on monotone data intervals; interpolation can still alter variability estimates."],
+    ["PhysioCal", "PhysioCal", "Finapres's automatic finger-cuff recalibration. Stored as device/provenance context; it is not a default signal-review gate."],
+    ["Modelflow", "Modelflow", "Finapres's model-based cardiac-output estimation. Hemodynamic consistency is provenance context, not a default signal-review gate."],
+    ["NN intervals", "NN intervals", "Normal-to-Normal beat intervals — IBIs after ectopic and artefact beats are removed."],
+    ["ARV", "ARV", "Average Real Variability for beat-to-beat blood pressure — sum of eligible absolute successive differences divided by eligible-pair count K; K is exported as arv_n_pairs. Non-BP successive differences use a separate sampling-dependent metric name."],
+    ["CV", "CV", "Coefficient of Variation — 100 × SD divided by the mean. Reported only for documented ratio-scale measurements with nonnegative retained values and a strictly positive mean; otherwise it is unavailable with eligibility provenance."],
+    ["Welch", "Welch", "Welch's periodogram — averaged FFT segments used here for VLF/LF/HF power estimation."],
+    ["Hampel", "Hampel", "Hampel compatibility label — the odd-window rolling median/MAD candidate-flagging rule used by the relevant software default profile."],
+    ["Poincaré", "Poincaré", "Return-map plot of beat n vs beat n+1. SD1/SD2 are sample dispersions perpendicular and parallel to the identity line for eligible retained pairs."],
+    ["Tier 1", "Tier 1", "Physiogazing's raw-waveform processing layer (ECG / PPG / respiration / accelerometry). Produces the IBI/HR/breath series that the rest of the pipeline consumes."],
+    ["QC", "QC", "Retained no-beat, physiologic-range, and rhythm evidence reviewed in the Signals table through Approve Signal + QC or Reject Signal + QC."],
+  ];
+
+  function autoWrapGlossary() {
+    const seen = new Set(); // wrap each term at most once per section to avoid clutter
+    const sections = document.querySelectorAll("section.search-context, .hero, footer");
+    GLOSSARY.forEach(function(entry) {
+      const term = entry[0];
+      const display = entry[1];
+      const def = entry[2];
+      // Word-boundary match; allow plural 's' suffix; case-sensitive to avoid wrapping random phrases.
+      const re = new RegExp("(^|[^A-Za-z0-9_])(" + term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(s?)(?=[^A-Za-z0-9_]|$)");
+      sections.forEach(function(section) {
+        if (seen.has(section.id + "|" + term)) return;
+        const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT, {
+          acceptNode: function(t) {
+            if (!t.nodeValue || !t.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            const p = t.parentNode;
+            if (!p) return NodeFilter.FILTER_REJECT;
+            const tag = p.nodeName;
+            if (tag === "SCRIPT" || tag === "STYLE" || tag === "CODE" ||
+                tag === "PRE" || tag === "KBD" || tag === "H1" ||
+                tag === "H2" || tag === "H3" || tag === "H4") {
+              return NodeFilter.FILTER_REJECT;
+            }
+            if (p.classList && (p.classList.contains("glossary") ||
+                p.classList.contains("glossary-pop") ||
+                p.classList.contains("badge") ||
+                p.classList.contains("stage-chip"))) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        let node;
+        while ((node = walker.nextNode())) {
+          const m = re.exec(node.nodeValue);
+          if (!m) continue;
+          const before = node.nodeValue.slice(0, m.index + m[1].length);
+          const matched = m[2] + m[3];
+          const after = node.nodeValue.slice(m.index + m[1].length + matched.length);
+          const span = document.createElement("span");
+          span.className = "glossary";
+          span.setAttribute("tabindex", "0");
+          span.setAttribute("role", "button");
+          span.setAttribute("aria-label", display + ": " + def);
+          span.textContent = matched;
+          const pop = document.createElement("span");
+          pop.className = "glossary-pop";
+          pop.setAttribute("aria-hidden", "true");
+          const termEl = document.createElement("span");
+          termEl.className = "glossary-term";
+          termEl.textContent = display;
+          pop.appendChild(termEl);
+          pop.appendChild(document.createTextNode(def));
+          span.appendChild(pop);
+          const frag = document.createDocumentFragment();
+          if (before) frag.appendChild(document.createTextNode(before));
+          frag.appendChild(span);
+          if (after) frag.appendChild(document.createTextNode(after));
+          node.parentNode.replaceChild(frag, node);
+          seen.add(section.id + "|" + term);
+          break;
+        }
+      });
+    });
+  }
+  autoWrapGlossary();
+
+  // ---- Theme toggle (light / dark / auto) -------------------------
+  const STORAGE_KEY = "physiogazing-guide-theme";
+  const html = document.documentElement;
+  const themeBtn = document.getElementById("theme-toggle");
+  const themeIcon = document.getElementById("theme-icon");
+  const ICONS = { light: "☀️", dark: "🌙", auto: "🌓" };
+  const ORDER = ["auto", "light", "dark"];
+
+  function applyTheme(t) {
+    html.setAttribute("data-theme", t);
+    themeIcon.textContent = ICONS[t] || ICONS.auto;
+    themeBtn.title = "Theme: " + t + " (click to change)";
+  }
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && ICONS[saved]) applyTheme(saved);
+    else applyTheme("auto");
+  } catch (_) { applyTheme("auto"); }
+
+  themeBtn.addEventListener("click", function() {
+    const cur = html.getAttribute("data-theme") || "auto";
+    const next = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+    applyTheme(next);
+    try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
+  });
+
+  // ---- Print button ----------------------------------------------
+  document.getElementById("print-btn").addEventListener("click", function() {
+    window.print();
+  });
+
+  // ---- Scroll progress bar ----------------------------------------
+  const progress = document.getElementById("progress");
+  let rafQueued = false;
+  function updateProgress() {
+    rafQueued = false;
+    const scroll = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? (scroll / max) * 100 : 0;
+    progress.style.width = pct + "%";
+  }
+  window.addEventListener("scroll", function() {
+    if (!rafQueued) { rafQueued = true; requestAnimationFrame(updateProgress); }
+  }, { passive: true });
+  updateProgress();
+
+  // ---- ToC scroll-spy --------------------------------------------
+  const tocLinks = Array.from(document.querySelectorAll(".toc a"));
+  const headings = tocLinks
+    .map(function(a) {
+      const id = a.getAttribute("href").slice(1);
+      return { link: a, el: document.getElementById(id) };
+    })
+    .filter(function(p) { return p.el; });
+
+  const spyObs = new IntersectionObserver(function(entries) {
+    // Pick the topmost intersecting entry
+    let active = null;
+    entries.forEach(function(e) {
+      if (e.isIntersecting) {
+        if (!active || e.boundingClientRect.top < active.boundingClientRect.top) {
+          active = e;
+        }
+      }
+    });
+    if (active) {
+      const id = active.target.id;
+      tocLinks.forEach(function(a) {
+        a.classList.toggle("active", a.getAttribute("href") === "#" + id);
+      });
+    }
+  }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+  headings.forEach(function(p) { spyObs.observe(p.el); });
+
+  // ---- Copy buttons on code blocks --------------------------------
+  document.querySelectorAll(".copy-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      const pre = btn.previousElementSibling;
+      const code = pre ? pre.textContent : "";
+      const ok = function() {
+        btn.classList.add("copied");
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(function() {
+          btn.classList.remove("copied");
+          btn.textContent = orig;
+        }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(ok, function() {
+          fallbackCopy(code); ok();
+        });
+      } else {
+        fallbackCopy(code); ok();
+      }
+    });
+  });
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "absolute"; ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  // ---- Search index (live dropdown) -------------------------------
+  // Build a lightweight index over every h2/h3/h4 anchor in the page.
+  // Each entry: {id, title, trail, text} where text is the concatenated
+  // textContent of all siblings until the next same-or-higher heading.
+  const searchInput = document.getElementById("search");
+  const searchDropdown = document.getElementById("search-dropdown");
+  const searchMeta = document.getElementById("search-meta");
+  const noResults = document.getElementById("no-results");
+  const searchWrap = searchInput.parentElement;
+
+  function buildIndex() {
+    const out = [];
+    const headings = Array.from(document.querySelectorAll(
+      "main h2[id], main h3[id], main h4[id]"
+    ));
+    headings.forEach(function(h, idx) {
+      const level = parseInt(h.tagName.substring(1), 10);
+      const title = h.firstChild ? (h.textContent.replace(/#$/, "").trim()) : "";
+      if (!title || !h.id) return;
+      // Collect text until next heading of equal-or-higher level
+      const buf = [];
+      let n = h.nextElementSibling;
+      while (n) {
+        if (/^H[1-6]$/.test(n.tagName)) {
+          const nl = parseInt(n.tagName.substring(1), 10);
+          if (nl <= level) break;
+        }
+        buf.push(n.textContent || "");
+        n = n.nextElementSibling;
+      }
+      // Trail (breadcrumb): the nearest higher-level heading title
+      let trail = "";
+      for (let j = idx - 1; j >= 0; j--) {
+        const prev = headings[j];
+        const prevLevel = parseInt(prev.tagName.substring(1), 10);
+        if (prevLevel < level) {
+          trail = prev.textContent.replace(/#$/, "").trim();
+          break;
+        }
+      }
+      out.push({
+        id: h.id,
+        level: level,
+        title: title,
+        trail: trail,
+        text: buf.join(" ").replace(/\s+/g, " ").trim(),
+        haystack: (title + " " + buf.join(" ")).toLowerCase()
+      });
+    });
+    return out;
+  }
+  const searchIndex = buildIndex();
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, function(c) {
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];
+    });
+  }
+  function escapeRe(s) {
+    return s.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
+  }
+  function makeSnippet(text, q, ctx) {
+    ctx = ctx || 60;
+    const lower = text.toLowerCase();
+    const ql = q.toLowerCase();
+    const i = lower.indexOf(ql);
+    if (i < 0) return escapeHtml(text.slice(0, 140)) + (text.length > 140 ? "…" : "");
+    const start = Math.max(0, i - ctx);
+    const end = Math.min(text.length, i + q.length + ctx);
+    let snippet = text.slice(start, end);
+    const re = new RegExp(escapeRe(q), "ig");
+    snippet = escapeHtml(snippet).replace(re, function(m) { return "<em>" + escapeHtml(m) + "</em>"; });
+    return (start > 0 ? "…" : "") + snippet + (end < text.length ? "…" : "");
+  }
+
+  function scoreEntry(entry, q) {
+    const ql = q.toLowerCase();
+    if (!entry.haystack.includes(ql)) return -1;
+    let score = 0;
+    if (entry.title.toLowerCase() === ql) score += 100;
+    else if (entry.title.toLowerCase().startsWith(ql)) score += 50;
+    else if (entry.title.toLowerCase().includes(ql)) score += 25;
+    // Body hits: weight by frequency, cap
+    let n = 0; let pos = 0;
+    while ((pos = entry.haystack.indexOf(ql, pos)) >= 0) { n++; pos += ql.length; if (n > 10) break; }
+    score += Math.min(n, 10) * 2;
+    // Higher headings get a small boost (h2 > h3 > h4)
+    score += (5 - entry.level);
+    return score;
+  }
+
+  let focusedResult = -1;
+  function renderDropdown(results, q) {
+    if (!results.length) {
+      searchDropdown.innerHTML = '<div class="search-empty">No matches for "' + escapeHtml(q) + '"</div>';
+      searchDropdown.classList.add("open");
+      searchWrap.setAttribute("aria-expanded", "true");
+      searchMeta.textContent = "0";
+      return;
+    }
+    const parts = results.map(function(r, i) {
+      const trail = r.trail ? '<div class="search-result-trail">' + escapeHtml(r.trail) + '</div>' : "";
+      const title = '<div class="search-result-title">' + escapeHtml(r.title) + '</div>';
+      const snippet = '<div class="search-result-snippet">' + makeSnippet(r.text, q) + '</div>';
+      return '<a class="search-result' + (i === focusedResult ? " focused" : "") + '" href="#' +
+             escapeHtml(r.id) + '" role="option" data-idx="' + i + '">' + trail + title + snippet + '</a>';
+    });
+    parts.push(
+      '<div class="search-hint">' +
+      '<span><kbd>↑</kbd><kbd>↓</kbd> navigate · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close</span>' +
+      '<span>' + results.length + (results.length === 1 ? " result" : " results") + '</span>' +
+      '</div>'
+    );
+    searchDropdown.innerHTML = parts.join("");
+    searchDropdown.classList.add("open");
+    searchWrap.setAttribute("aria-expanded", "true");
+    searchMeta.textContent = results.length;
+  }
+  function closeDropdown() {
+    searchDropdown.classList.remove("open");
+    searchWrap.setAttribute("aria-expanded", "false");
+    searchMeta.textContent = "";
+    focusedResult = -1;
+  }
+  function openResult(idx) {
+    const links = searchDropdown.querySelectorAll(".search-result");
+    if (idx < 0 || idx >= links.length) return;
+    links[idx].click();
+  }
+  let searchTimer = null;
+  let lastQ = "";
+  let lastResults = [];
+  searchInput.addEventListener("input", function() {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 70);
+  });
+  searchInput.addEventListener("focus", function() {
+    if (searchInput.value.trim() && lastResults.length) renderDropdown(lastResults, lastQ);
+  });
+  searchInput.addEventListener("keydown", function(e) {
+    const links = searchDropdown.querySelectorAll(".search-result");
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (searchInput.value) { searchInput.value = ""; runSearch(); }
+      else { closeDropdown(); searchInput.blur(); }
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      focusedResult = Math.min(focusedResult + 1, links.length - 1);
+      updateFocus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      focusedResult = Math.max(focusedResult - 1, 0);
+      updateFocus();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      openResult(focusedResult >= 0 ? focusedResult : 0);
+    }
+  });
+  function updateFocus() {
+    const links = searchDropdown.querySelectorAll(".search-result");
+    links.forEach(function(a, i) {
+      if (i === focusedResult) {
+        a.classList.add("focused");
+        a.scrollIntoView({ block: "nearest" });
+      } else {
+        a.classList.remove("focused");
+      }
+    });
+  }
+  searchDropdown.addEventListener("mousemove", function(e) {
+    const t = e.target.closest(".search-result");
+    if (!t) return;
+    focusedResult = parseInt(t.getAttribute("data-idx"), 10);
+    updateFocus();
+  });
+  searchDropdown.addEventListener("click", function(e) {
+    const t = e.target.closest(".search-result");
+    if (t) {
+      // Allow default navigation, then close
+      setTimeout(closeDropdown, 50);
+    }
+  });
+  document.addEventListener("click", function(e) {
+    if (!searchWrap.contains(e.target)) closeDropdown();
+  });
+
+  function runSearch() {
+    const q = searchInput.value.trim();
+    lastQ = q;
+    if (q.length < 2) {
+      closeDropdown();
+      lastResults = [];
+      return;
+    }
+    const scored = searchIndex
+      .map(function(e) { return { entry: e, score: scoreEntry(e, q) }; })
+      .filter(function(s) { return s.score > 0; })
+      .sort(function(a, b) { return b.score - a.score; })
+      .slice(0, 8)
+      .map(function(s) { return s.entry; });
+    lastResults = scored;
+    focusedResult = scored.length ? 0 : -1;
+    renderDropdown(scored, q);
+  }
+
+  // ---- Shortcut filter (in the Shortcuts section) ----------------
+  const shortcutFilter = document.getElementById("shortcut-filter");
+  const shortcutCount = document.getElementById("shortcut-count");
+  const shortcutsSection = document.getElementById("shortcuts-section");
+  let allShortcutRows = [];
+  if (shortcutsSection) {
+    allShortcutRows = Array.from(shortcutsSection.querySelectorAll("table tbody tr"));
+  }
+  function runShortcutFilter() {
+    const q = (shortcutFilter && shortcutFilter.value || "").trim().toLowerCase();
+    let visible = 0;
+    allShortcutRows.forEach(function(row) {
+      const txt = row.textContent.toLowerCase();
+      const match = !q || txt.includes(q);
+      row.classList.toggle("filtered-out", !match);
+      if (match) visible++;
+    });
+    // Hide empty tables (whose group has no visible rows)
+    shortcutsSection.querySelectorAll("table").forEach(function(t) {
+      const anyVisible = Array.from(t.querySelectorAll("tbody tr"))
+        .some(function(r) { return !r.classList.contains("filtered-out"); });
+      const h = t.previousElementSibling;
+      t.style.display = anyVisible ? "" : "none";
+      if (h && h.tagName === "H4") h.style.display = anyVisible ? "" : "none";
+    });
+    if (shortcutCount) {
+      if (!q) shortcutCount.textContent = "";
+      else shortcutCount.textContent = visible + " of " + allShortcutRows.length + " match";
+    }
+  }
+  if (shortcutFilter) {
+    shortcutFilter.addEventListener("input", runShortcutFilter);
+    shortcutFilter.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") {
+        shortcutFilter.value = ""; runShortcutFilter(); shortcutFilter.blur();
+      }
+    });
+  }
+
+  // ---- Shortcuts modal (press ?) ---------------------------------
+  const modal = document.getElementById("shortcuts-modal");
+  const modalBody = document.getElementById("shortcuts-modal-body");
+  const modalBtn = document.getElementById("shortcuts-btn");
+  let modalBuilt = false;
+  function buildModal() {
+    if (modalBuilt || !modalBody || !shortcutsSection) return;
+    // Clone the shortcut tables (and their h4 headings) into the modal
+    const parts = [];
+    let n = shortcutsSection.querySelector("h2 + .shortcut-filter-wrap");
+    n = n ? n.nextElementSibling : shortcutsSection.querySelector("h4");
+    while (n && n.tagName !== "H2") {
+      if (n.tagName === "H4" || n.tagName === "TABLE") {
+        parts.push(n.outerHTML);
+      }
+      n = n.nextElementSibling;
+    }
+    parts.push('<div class="callout info"><p>Press <kbd>Esc</kbd> to close · <kbd>?</kbd> to re-open this cheat sheet.</p></div>');
+    modalBody.innerHTML = parts.join("");
+    modalBuilt = true;
+  }
+  function openModal() {
+    buildModal();
+    modal.classList.add("open");
+    modal.querySelector(".modal-close").focus();
+  }
+  function closeModal() {
+    modal.classList.remove("open");
+  }
+  if (modalBtn) modalBtn.addEventListener("click", openModal);
+  modal.addEventListener("click", function(e) {
+    if (e.target === modal || e.target.hasAttribute("data-modal-close")) closeModal();
+  });
+
+  // ---- Back-to-top ----------------------------------------------
+  const backTop = document.getElementById("back-to-top");
+  function updateBackTop() {
+    const show = window.scrollY > window.innerHeight * 0.8;
+    backTop.classList.toggle("visible", show);
+  }
+  window.addEventListener("scroll", updateBackTop, { passive: true });
+  updateBackTop();
+  backTop.addEventListener("click", function() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // ---- Reading-time estimate -------------------------------------
+  (function() {
+    const el = document.getElementById("reading-time");
+    if (!el) return;
+    const text = (document.querySelector("main") || document.body).innerText || "";
+    const words = text.trim().split(/\s+/).length;
+    const wpm = 230; // average tech-doc reading speed
+    const minutes = Math.max(1, Math.round(words / wpm));
+    el.textContent = minutes + "-min read";
+  })();
+
+  // ---- Scroll-reveal for callouts (subtle entrance) --------------
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const revealEls = document.querySelectorAll(".callout, .pipeline, details");
+    revealEls.forEach(function(el) { el.classList.add("reveal"); });
+    const revealObs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("is-visible");
+          revealObs.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.1 });
+    revealEls.forEach(function(el) { revealObs.observe(el); });
+  }
+
+  // ---- Keyboard shortcuts (global) -------------------------------
+  document.addEventListener("keydown", function(e) {
+    const tag = (e.target && e.target.tagName) || "";
+    const isInField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable);
+
+    // Esc — close modal if open
+    if (e.key === "Escape" && modal.classList.contains("open")) {
+      e.preventDefault();
+      closeModal();
+      return;
+    }
+    // ? — open shortcuts cheat sheet
+    if (e.key === "?" && !isInField) {
+      e.preventDefault();
+      openModal();
+      return;
+    }
+    // Ctrl/Cmd+K — focus search
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      searchInput.focus(); searchInput.select();
+      return;
+    }
+    // "/" — focus search (when not already typing)
+    if (e.key === "/" && !isInField) {
+      e.preventDefault();
+      searchInput.focus(); searchInput.select();
+      return;
+    }
+    // g then t — go to top (vim-style)
+    if (e.key === "g" && !isInField && !e.ctrlKey && !e.metaKey) {
+      const now = Date.now();
+      if (window._lastG && now - window._lastG < 500) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        window._lastG = 0;
+      } else {
+        window._lastG = now;
+      }
+    }
+  });
+
+  // Reflect /  vs Ctrl+K hint on the kbd badge based on platform
+  const isMac = /Mac|iPad|iPhone|iPod/.test(navigator.platform || "");
+  const kbdHint = document.getElementById("search-kbd");
+  if (kbdHint) kbdHint.textContent = isMac ? "⌘K" : "/";
+})();
+</script>
+</body>
+</html>

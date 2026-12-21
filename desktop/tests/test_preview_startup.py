@@ -1,0 +1,140 @@
+"""Check the launch buttons, study restoration and offline AI guidance."""
+import time
+from pathlib import Path
+
+import pytest
+
+from nova_desktop.preview_study import create_example_study
+from nova_services.study_service import load_study, save_study
+
+
+def test_demo_is_an_editable_study_and_reopening_preserves_edits(tmp_path, monkeypatch):
+    from nova_desktop import preview_study
+    monkeypatch.setattr(preview_study, "profile_directory", lambda: tmp_path)
+    first = create_example_study()
+    edited = load_study(str(first))
+    edited.participants["SYNTHETIC"].sessions["ses01"].recordings[0].notes += " Review saved."
+    save_study(edited)
+    original = first.read_bytes()
+    second = create_example_study()
+    assert second.parent != first.parent
+    assert first.read_bytes() == original
+    study = load_study(str(first))
+    recordings = study.participants["SYNTHETIC"].sessions["ses01"].recordings
+    assert len(recordings) == 1
+    recording = recordings[0]
+    assert len(recording.source_paths) == 4
+    assert all(Path(file).resolve().is_relative_to(first.parent) for file in recording.source_paths)
+    assert "Invented" in recording.notes
+    assert recording.notes.endswith("Review saved.")
+
+
+@pytest.mark.parametrize(("recording_id", "next_number"), [
+    ("rec_123abcdeffedcba123456789abcdef12", 2),
+    ("rec_0017", 18),
+])
+def test_recording_id_repair_only_counts_sequential_ids(recording_id, next_number):
+    from nova_services.study_model import study_from_dict
+    study = study_from_dict({
+        "study_name": "Synthetic",
+        "next_recording_id": 2,
+        "participants": {"SYNTHETIC": {
+            "id": "SYNTHETIC",
+            "sessions": {"ses01": {
+                "label": "ses01",
+                "recordings": [{"id": recording_id, "type": "single_file", "format": "edf"}],
+            }},
+        }},
+    })
+    assert study.next_recording_id == next_number
+
+
+def test_workspace_button_opens_empty_study_without_example_or_restore(monkeypatch):
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QMessageBox
+    from nova_desktop.finapres_window import FinapresWindow
+
+    app = QApplication.instance() or QApplication([])
+    errors = []
+    for kind in ("warning", "critical", "information"):
+        monkeypatch.setattr(QMessageBox, kind, lambda *args: errors.append(args[2]))
+    home = FinapresWindow()
+    home.show()
+    home.workspace_button.click()
+    QTest.qWait(20)
+    assert not errors
+    workspace = home._study_window
+    assert workspace and workspace.isVisible() and workspace._study is None
+    assert workspace._act_new_study.isEnabled()
+    workspace.hide()
+    workspace.deleteLater()
+    QTest.qWait(20)
+
+
+def test_start_page_opens_study_and_builds_real_context_offline(monkeypatch, tmp_path):
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QMessageBox
+    from nova_desktop import preview_study
+    from nova_desktop.dialogs.llm_guidance_dialog import LLMGuidanceDialog
+    from nova_desktop.finapres_window import FinapresWindow
+    from nova_services.app_metadata import APP_NAME, APP_ORGANIZATION
+
+    app = QApplication.instance() or QApplication([])
+    app.setApplicationName(APP_NAME)
+    app.setOrganizationName(APP_ORGANIZATION)
+    errors = []
+
+    def record_message(*args, **kwargs):
+        errors.append(str(args[2]))
+        return QMessageBox.StandardButton.Ok
+
+    for kind in ("warning", "critical", "information"):
+        monkeypatch.setattr(QMessageBox, kind, record_message)
+    monkeypatch.setattr(preview_study, "profile_directory", lambda: tmp_path)
+    home = FinapresWindow()
+    home.show()
+    assert home.demo_study_button.isVisible()
+    assert home.workspace_button.isVisible()
+    assert home.workspace_button.y() < home.demo_study_button.y()
+    home.demo_study_button.click()
+    deadline = time.monotonic() + 15
+    while home._opening_workspace and not errors and time.monotonic() < deadline:
+        QTest.qWait(20)
+    assert not errors
+    workspace = home._study_window
+    assert workspace and workspace.isVisible()
+    assert len(workspace._state.native_session_signals.signals) == 9
+    assert len(workspace._state.segment_defs) == 4
+    assert workspace._act_ai_chat.isEnabled()
+    for action in (workspace._act_llm_guidance, workspace._act_ai_chat,
+                   workspace._act_ai_settings, workspace._act_autonomy):
+        assert action in workspace._ai_menu.actions()
+    prompts = []
+
+    def inspect(dialog):
+        assert not dialog._snapshot_generation_failed
+        summary = dialog._context_summary.text()
+        assert dialog._snapshot["study"] and "PREPROCESS" in summary
+        assert "4 defined" in summary
+        assert str(tmp_path) not in summary
+        assert dialog._snapshot["study"]["name"].startswith("ST-")
+        assert workspace._study.study_name not in dialog._prompt_text
+        assert workspace._study.study_name not in summary
+        prompts.append(dialog._prompt_text)
+        return 0
+
+    monkeypatch.setattr(LLMGuidanceDialog, "exec", inspect)
+    workspace._act_llm_guidance.trigger()
+    assert len(prompts) == 1 and len(prompts[0]) > 500
+    assert "Physiogazing" in prompts[0]
+    assert str(tmp_path) not in prompts[0]
+    workspace.hide()
+    workspace.deleteLater()
+    QTest.qWait(20)
+
+
+@pytest.mark.parametrize("arg", ["--study-workspace", "unknown.nova-study", "sample.csv"])
+def test_demo_cannot_silently_replace_another_open_request(arg):
+    from nova_desktop.main import _parse_args
+    with pytest.raises(SystemExit):
+        _parse_args(["--demo", arg])

@@ -1,0 +1,103 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "physiogazing"
+version = "0.1.0"
+description = "Research-preview desktop app for physiological recording review, QC, and export"
+readme = "README.md"
+license = "LicenseRef-SuperNova-Research-Preview"
+license-files = ["LICENSE", "NOTICE.md"]
+authors = [{ name = "NOVA Research" }]
+requires-python = ">=3.11,<3.14"
+keywords = [
+    "physiology",
+    "heart-rate-variability",
+    "beat-to-beat",
+    "research",
+    "quality-control",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "pandas>=2.0,<3.0",
+    "numpy>=1.24,<2.1",
+    "scipy>=1.10,<2.0",
+    "statsmodels>=0.14,<1.0",
+    "matplotlib>=3.7,<4.0",
+    "PySide6>=6.5,<7.0",
+    "pyqtgraph>=0.13,<0.14",
+    "openpyxl>=3.1,<4.0",
+    "pyreadstat>=1.2,<2.0",
+    "neurokit2>=0.2,<0.3",
+    "pyedflib>=0.1.30,<1.0",
+    "adi-reader>=0.0.13,<1.0",
+    "psutil>=5.9,<8.0",
+    "idna>=3.18,<4.0",
+]
+
+[project.scripts]
+physiogazing = "nova_desktop.main:main"
+physiogazing-federation = "nova_services.federation:main"
+
+[project.urls]
+Repository = "https://github.com/lkacz/Physiogazing"
+
+[project.optional-dependencies]
+llm = [
+    "anthropic>=0.87.0,<1.0",
+    "openai>=2.30.0,<3.0",
+]
+dev = [
+    "pytest>=9.0.3,<10.0",
+    "pytest-cov>=4.0,<6.0",
+    "pytest-qt>=4.2,<5.0",
+    "mypy>=1.0,<2.0",
+    "build>=1.2,<2.0",
+    "packaging>=23.0,<27.0",
+    "pillow>=12.2,<13.0",
+    "fpdf2>=2.8,<3.0",
+    "Pygments>=2.20.0,<3.0",
+]
+windows-build = [
+    "pyinstaller>=6.11,<7.0",
+    "packaging>=23.0,<27.0",
+    "pillow>=12.2,<13.0",
+]
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.package-data]
+nova_desktop = ["science_refs/*.md", "science_refs/*.json", "science_refs/latest"]
+
+[tool.setuptools.data-files]
+"share/physiogazing" = [
+    "EXPORT_AND_SEGMENT_SPECIFICATION.md",
+    "SEGMENT_JSON_TUTORIAL.md",
+]
+"share/physiogazing/docs" = [
+    "docs/USER_GUIDE.html",
+    "docs/AI_COMPREHENSIVE_GUIDE.md",
+    "docs/FEDERATION.md",
+    "docs/METHOD_CARDS.md",
+    "docs/SCIENTIFIC_GRADE_HARDENING_ROADMAP.md",
+]
+
+[tool.setuptools.packages.find]
+include = ["nova_desktop*", "nova_research*", "nova_services*", "respbelt*"]
+exclude = ["tests*", "respbelt.tests*", "docs*", "scripts*", "basetemp*", "codex_tmp*", "codex_tmp2*", "tier1_cache_*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
