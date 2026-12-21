@@ -4,7 +4,7 @@
 
 Suppose a reviewer spots a noisy interval in one channel. Can a colleague reconstruct what the reviewer saw, which measurement they withheld and what changed in the exported table? SuperNova is a desktop research preview designed to make that chain of decisions easier to inspect.
 
-**Physiogazing** uses synthetic signals to illustrate two steps in the workflow. It runs in a browser and makes no model calls. The capabilities below describe SuperNova, the separate desktop application, and its companion tools.
+The **Physiogazing** browser preview runs synthetic experiments and makes no model calls. [See the measured effect of a signal-specific exclusion](native.md) on an actual desktop export. The capabilities below describe SuperNova, the separate desktop application, and its companion tools.
 
 ## What a research team can inspect
 
@@ -44,4 +44,4 @@ A command-line tool can exchange selected, sanitized lessons and work logs betwe
 
 ## A practical collaboration
 
-Software tests cover specific behaviors, including withholding rejected measurements from exports and discarding obsolete AI proposals. Independent scientific validation remains open. A useful first study would compare assisted and unassisted review of reference signals, with the order balanced across reviewers. Outcomes could include timing errors, missed artifacts, agreement on exclusions and the time needed to reproduce an export.
+Software tests cover specific behaviors, including withholding rejected measurements from exports and discarding obsolete AI proposals. Independent scientific validation remains open. Our [proposed evaluation](protocol.md) includes assisted and unassisted review. A reviewer should be able to trace every numerical claim to a measurement, a decision and an independent check.

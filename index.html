@@ -8,28 +8,126 @@
   <title>Physiogazing · Research Preview</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="engine.js"></script>
+  <script defer src="evidence.js"></script>
+  <script defer src="appraisal.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="review.js"></script>
 </head>
 <body>
   <header>
     <div class="shell top">
-      <a class="brand" href="#lab" aria-label="Physiogazing research preview">
+      <a class="brand" href="#investigate" aria-label="Physiogazing research preview">
         <svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
           <rect width="40" height="40" rx="12" fill="#204ed6"/>
           <path d="M5 21h7l4-11 6 21 5-15 2 5h6" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span>Physiogazing<small>Research Preview</small></span>
       </a>
-      <nav aria-label="Main"><a href="#lab">Signal lab</a><a href="#discovery">Discovery</a><a href="#loops">AI in Every Loop</a><a href="#research">Research plan</a></nav>
+      <nav aria-label="Main"><a href="#investigate">Investigation</a><a href="#appraisal">Challenge &amp; threat</a><a href="#desktop">SuperNova</a><a href="#lab">Signal lab</a><a href="#loops">AI in Every Loop</a><a href="#research">Research plan</a></nav>
       <div class="privacy"><i></i> Offline · Synthetic data</div>
     </div>
   </header>
   <main class="shell">
     <noscript>Enable JavaScript locally to run the synthetic experiment.</noscript>
-    <section id="lab">
+    <section id="investigate">
       <div class="intro">
         <div>
-          <div class="eyebrow">01 <span>/</span> Timing experiment</div>
+          <div class="eyebrow">Physiogazing <span>/</span> A test of scientific judgment</div>
+          <h1>Did the person change, or the recorder?</h1>
+          <p>Heart rate follows breathing later in one block. The same traces can come from different causes. Choose two checks, then predict what a calibrated recorder would show.</p>
+        </div>
+        <button id="newCase" class="outline">Next case <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="workbench evidence-grid">
+        <div class="scope recording">
+          <div class="scopehead"><strong id="caseLabel"></strong><span>First 20 s of 60 s · 5 Hz</span></div>
+          <div class="signal"><span><i class="teal"></i>Breathing</span><span><i class="orange"></i>Heart rate</span></div>
+          <div class="row"><strong>Block A</strong><output id="delayA"></output></div>
+          <svg id="viewA" class="trace" role="img" aria-label="Block A with belt and heart rate on standardized scales"></svg>
+          <div class="row"><strong>Block B</strong><output id="delayB"></output></div>
+          <svg id="viewB" class="trace" role="img" aria-label="Block B with belt and heart rate on standardized scales"></svg>
+          <div class="row axis"><span>0 s</span><span>5</span><span>10</span><span>15</span><span>20 s</span></div>
+          <div class="row delta"><span>Observed change in delay</span><strong id="obs"></strong></div>
+          <p>Signals in standard deviations. Delay uses all 60 seconds.</p>
+        </div>
+        <aside class="card chooseChecks">
+          <div class="row"><h2>Request evidence</h2><strong id="budget"></strong></div>
+          <p>Choose up to two checks. A correct guess alone earns no credit.</p>
+          <div id="options"></div>
+          <details id="pulseData" hidden>
+            <summary>Inspect paired differences</summary>
+            <div id="calValues"></div>
+          </details>
+          <p id="measurement" role="status"></p>
+        </aside>
+      </div>
+      <div class="card decide">
+        <div class="row"><h2>What would survive a calibrated rerun?</h2><button class="link" id="restart">Start over</button></div>
+        <div class="call">
+          <label>Explanation<select id="decision"><option value="">Choose an explanation</option></select></label>
+          <label>Predicted change in delay (s)<input type="number" id="forecast" min="-6" max="6" step="0.2" placeholder="B minus A"></label>
+          <button class="primary" id="lock">Lock &amp; reveal</button>
+        </div>
+        <p id="tip" role="status"></p>
+        <div id="outcome" hidden tabindex="-1">
+          <h2 id="verdict"></h2><p id="reason"></p>
+          <p id="audit"></p><button class="outline" id="saveLog">Save evidence record ↓</button>
+          <button class="link" id="twin">Try the same traces with a different cause →</button>
+        </div>
+      </div>
+      <details class="card" id="handoff">
+        <summary>Try the same investigation with an external model</summary>
+        <p>Start over for a clean run. Share only the JSON file. Paste a single check request, review it and apply it. Download the updated file to return the evidence. A final response fills the decision fields for your review. No model runs on this page.</p>
+        <button class="outline" id="sendCase">Save current challenge ↓</button>
+        <label for="request">Proposed action or prediction</label>
+        <textarea id="request" maxlength="350" spellcheck="false"></textarea>
+        <button id="reviewAction" class="primary">Review proposal</button>
+        <button id="acceptAction" class="outline" disabled>Apply proposal</button>
+        <p id="actionStatus" role="status"></p>
+      </details>
+      <details class="card">
+        <summary>What can the checks establish?</summary>
+        <p>The change in observed delay equals the simulated response change plus two possible recording shifts. Shared pulses compare clocks before processing. Matched inputs replayed on a common clock measure processing delay alone. Repeating the original procedure can reproduce the same error.</p>
+        <p>For each calibration, four of five paired differences must lie within 60 ms of their median. We round that median to 0.2 s. Unavailable or unstable calibration leaves the cause unresolved. Here, effects within 0.2 s count as negligible. Only additive delays are simulated, with no cancelling shifts.</p>
+        <p>Cases within each group share identical observations. One simulated system can change its timing while another changes its response. A new case resets your choices. The scoring rules and full generator are available for inspection.</p>
+        <a href="docs/results.md">See the reproducible baseline results →</a>
+      </details>
+      <div class="bridge"><div><h2>Same pulse increase, different experience?</h2><p>Explore how movement can change what a physiological pattern appears to predict.</p></div><a href="#appraisal">Challenge &amp; threat →</a></div>
+    </section>
+    <section id="appraisal" hidden></section>
+    <section id="desktop" hidden>
+      <div class="intro"><div>
+        <div class="eyebrow">SuperNova <span>/</span> Desktop evidence</div>
+        <h1>Which signal should we exclude?</h1>
+        <p>A simulated pressure channel jumps for 24 seconds just as heart rate rises. Compare three ways of handling the warning in an actual SuperNova analysis of synthetic beats.</p>
+      </div></div>
+      <div class="workbench">
+        <div class="scope recording">
+          <div class="scopehead"><strong>Task · 120 s</strong><span>Amber band · 200 to 224 s</span></div>
+          <div class="signal"><span><i class="teal"></i>Heart rate · bpm</span><output id="hrMean"></output></div>
+          <svg id="hrPlot" class="trace" role="img" aria-label="Synthetic heart rate during task"></svg>
+          <div class="signal"><span><i class="orange"></i>Systolic pressure · mmHg</span><output id="sbpMean"></output></div>
+          <svg id="sbpPlot" class="trace" role="img" aria-label="Synthetic systolic pressure during task after spike correction"></svg>
+          <div class="row axis"><span>120 s</span><span>150</span><span>180</span><span>210</span><span>240 s</span></div>
+          <p>Reconstructed beat series after correction of a single pressure spike. Faint sections show excluded beats.</p>
+        </div>
+        <aside class="card chooseChecks">
+          <h2>Review the pressure step</h2>
+          <p>Choose the analysis decision to inspect its exported means.</p>
+          <div id="scenarios"></div>
+          <p>Rest reference · 75 bpm and 121 mmHg</p>
+        </aside>
+      </div>
+      <div class="card result" aria-live="polite">
+        <h2 id="effectTitle"></h2><p id="impact"></p>
+        <p>The simulator establishes which channel is affected. In an experiment, excluding an interval needs independent evidence. Losing pressure during fast heartbeats can still bias pressure estimates.</p>
+        <a href="docs/native.md">Inspect the engine settings, exported rows and independent checks →</a>
+      </div>
+    </section>
+    <section id="lab" hidden>
+      <div class="intro">
+        <div>
+          <div class="eyebrow">Signal lab <span>/</span> Timing experiment</div>
           <h1>What the averages miss</h1>
           <p>Both recordings average <strong>72 bpm</strong>. Does heart rate follow breathing with the same delay?</p>
         </div>
@@ -96,7 +194,7 @@
     </section>
     <section id="discovery" hidden>
       <div class="intro"><div>
-        <div class="eyebrow">02 <span>/</span> Discovery experiment</div>
+        <div class="eyebrow"><a href="#lab">Signal lab</a> <span>/</span> Discovery experiment</div>
         <h1>Which events predict the next pulse change?</h1>
         <p>Each signal and the social cue have zero correlation with the outcome. Can you or a model find a useful rule by combining them?</p>
       </div></div>
@@ -158,22 +256,26 @@
       <div class="intro"><div>
         <div class="eyebrow">Research plan <span>/</span> Proposed study</div>
         <h1>Can AI find a pattern that holds up?</h1>
-        <p>We can record far more than we can make sense of. Physiogazing explores whether frontier AI can find reproducible patterns across physiological, behavioral and social signals that human reviewers and established analyses miss.</p>
+        <p>We can record far more than we can make sense of. We are building Physiogazing to connect experiment design, acquisition, analysis and sharing. Can frontier AI identify what to measure next when several explanations fit the signals equally well?</p>
       </div></div>
       <div class="research-grid">
         <div class="card"><h2>From the desktop</h2>
           <p>SuperNova supports physiological signal review, event alignment, artifact decisions, segment statistics and traceable exports. Researchers can inspect recordings and review proposed actions.</p>
-          <p>Physiogazing lets you test two ideas from that workflow here in your browser. Can timing reveal a difference between equal averages? Can a combination of signals predict something each one misses?</p>
+          <p>Try the same synthetic heartbeats under three decisions about a suspect pressure interval. The results can be checked against exports from the SuperNova desktop engine.</p>
           <a href="docs/desktop.md">Read the capability brief ↗</a></div>
         <div class="card"><h2>What access would enable</h2>
-          <p>A frontier model could compare several channels, propose a test and specify a competing explanation. We would measure the added value of allowing it to request a second analysis after seeing the first result.</p>
-          <p>The experiment needs repeated independent trials, exact model versions and matched budgets across methods.</p>
+          <p>Our proposed Voyager experiment asks whether a model can select a decisive measurement, rule out a recording artifact and predict what will replicate in a new lab.</p>
+          <p>We would compare adaptive requests with fixed checks under the same budget, and assess when the model should withhold judgment.</p>
           <a href="docs/protocol.md">Read the proposed evaluation ↗</a></div>
       </div>
       <div class="card packet"><h2>How to disprove a promising result</h2>
         <p>Ask whether a clock offset, missing samples or movement could produce the same pattern. Freeze each proposed test before using new data. Count failures, false discoveries and refusals as well as successes.</p>
         <p>A delayed sensor and a delayed physiological response can generate identical traces. Without independent timing evidence, the source of the delay is unresolved.</p>
-        <a href="#lab">Explore the timing experiment →</a>
+        <a href="#investigate">Compare the explanations →</a>
+      </div>
+      <div class="card packet"><h2>Challenge, threat and the limits of heart rate</h2>
+        <p>Can a physiological pattern predict how someone appraises pressure, even when heart rate rises just as much in both groups? We would measure appraisal, pleasantness and intensity independently and test the rule in unfamiliar tasks.</p>
+        <a href="#appraisal">Try the transfer experiment →</a>
       </div>
     </section>
   </main>

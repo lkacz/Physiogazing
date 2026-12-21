@@ -39,7 +39,7 @@
       wave[i + limit - lagTicks] + 0.61 * noise() + 0.31 * Math.cos(i / 7 + q)));
     return {belt: belt.map(round), hr: heart.map(x => round(72 + 4 * x))};
   }
-  function makeCase(index = 1) {
+  function simulation(index = 1) {
     if (!Number.isSafeInteger(index) || index < 1 || index > 9999) throw Error("Invalid example");
     const seed = index * 100003;
     const rand = generator(seed);
@@ -50,9 +50,18 @@
       recording(seed + r * 101 + 17, delays[0]),
       recording(seed + r * 101 + 59, control ? delays[0] : delays[1])
     ];
-    return {index, observed: pair(0), pair};
+    return {index, observed: pair(0), pair, inserted: delays};
+  }
+  function makeCase(index = 1) {
+    const {observed,pair} = simulation(index);
+    return {index, observed, pair};
   }
 
+  function replicate(index,delays) {
+    // Independent waveform seeds reserved for the calibrated rerun.
+    const seed = 1200000000 + index * 100003;
+    return delays.map((delay,i) => recording(seed+17+42*i,delay));
+  }
   // Positive lag means that the heart-rate series follows the belt series.
   // All lags use exactly the same interior belt samples. No wrap or padding.
   function correlation({belt, hr}, tick) {
@@ -192,7 +201,7 @@
     if (typeof reply.predictions!=="string" || !/^[+-]{64}$/.test(reply.predictions)) throw Error(error);
     return hits(data.test,reply.predictions);
   }
-  const api = {hz, seconds, ticks, mean, makeCase, correlation, peak, check, packet, readProposal,
+  const api = {hz, seconds, ticks, mean, makeCase, simulation, replicate, correlation, peak, check, packet, readProposal,
     signals, challenge, task, ruleScore, benchmark, scoreReply};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Physiogazing = api;

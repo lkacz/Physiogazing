@@ -1,14 +1,61 @@
-# Can a model find a relationship that survives a new experiment?
+# Which measurement should an AI scientist request next?
 
-**Proposed pilot for Physiogazing.** This is a draft for preregistration. The browser examples are complete, and the model study has yet to run.
+**Proposed collaboration for OpenAI Voyager.** This is a feasibility study design, pending preregistration. The browser experiments run today. The blinded study, model comparisons and cross-laboratory replication are proposed work. There is no claim of acceptance, partnership or access.
 
-## A question worth testing
+## The technical challenge
 
-Imagine that movement predicts a change in pulse only when another person is present. The relationship might reverse after a social cue. It might also vanish once we account for a sensor delay. Would a researcher working with a model identify the pattern, specify when it should recur and recognize when the evidence is ambiguous?
+An apparent cardiovascular response could reflect a change in breathing, a shift in the recorder clock, motion contaminating a pressure channel, or several of these at once. If two explanations imply the same recorded values, additional analysis of those values cannot separate them. A researcher needs a measurement on which the explanations disagree.
 
-The primary comparison asks whether a model that can request follow-up analyses recovers more reproducible relationships than the same model given a single opportunity. We also want to know what it adds to expert review and established statistical methods. A successful answer identifies a reproducible prediction. Establishing a physiological mechanism would require additional evidence.
+Our goal is an assistant that can name the competing explanations, decide which measurement is worth its cost, revise the prediction in light of its result and stop when the data are insufficient. We would ask GPT-Ada to predict what should survive on a different device, in a different task or in a second laboratory. The same problem arises when trying to distinguish [challenge and threat](appraisal.md) without inadvertently predicting movement or equipment.
 
-## What the preview actually measures
+## What we bring
+
+- A published multimodal resource, [POPANE](https://www.nature.com/articles/s41597-021-01117-0), and experience with the theory and measurement of challenge and threat. The synthetic pilot needs no participant records.
+- The [SuperNova desktop workflow](desktop.md) for reviewing signals and tracing analysis decisions. A [reconstructed export](native.md) shows that the scope of one exclusion can change a result on an unaffected channel.
+- An [executable comparison](results.md) of six explanations for the same signals. Fixed checks solve the well-specified cases. This establishes that our scoring and evidence interface work on a small example. It also sets a limit on what the example can show about AI.
+- A way to return reproducible model failures. Each case would include a minimal synthetic input, competing explanations, allowed checks, the model's public requests and answers, the independent result and an expert assessment of the failure.
+
+## Three proposed stages
+
+**Weeks 1–3 · Build the evaluation together.** Agree on tool schemas, compute budget, model snapshots, replication criteria and permitted outputs. An independent evaluator prepares new cases. Establish a conventional reference and a current-model baseline on development cases. Freeze the scoring plan before evaluation.
+
+**Weeks 4–8 · Compare choices under a budget.** Use a provisional 120 synthetic cases. Include 60 planted relationships, 30 null cases, and 30 with confounding artifacts or insufficient information. Prelabel which ones can be resolved with the available checks. Include device lag, clock drift, missing data, irregular sampling, motion, shared trends and state-dependent relationships. Some devices or combinations of errors must be new at test time.
+
+**Weeks 9–12 · Test transfer.** Lock each candidate prediction, score it on independent recording systems or tasks and have experts review failures without knowing which arm produced the answer. Deliver a reproducible evaluation, paired results including failures, and a set of cases where the extra measurement changed the decision. Use fresh cases for later prompt or tool revisions.
+
+### Separation and controls
+
+The evaluator withholds generator code, identities, target labels, counterfactual data and replication sets. Vary order, units and presentation independently of outcomes. Keep simulated individuals, devices and sessions grouped across splits. Hold out entire mechanism families from development. Exclude the public preview cases and their generator variants. Repeat a subset with identical visible traces and different hidden instrumentation. Use an unseen measurement setup for the replication target.
+
+Give each model the same initial observations, documentation, context limit and total token and compute ceiling. Only predefined numerical operations are available. Each arm gets the same measurement budget. An arm may leave it unspent. Costs and available checks vary by case. Tools might compare marker clocks, replay signals, examine independent motion, or request a second sensor. No unrestricted code or external retrieval is required.
+
+| Comparison | Purpose |
+| --- | --- |
+| GPT-Ada with adaptive checks | Up to three requests chosen sequentially, with one locked answer. |
+| GPT-Ada with fixed checks | Same model and total allowance. An expert fixes a schedule by task type before seeing the case. Match the available measurement cost and number of interactions. This is the primary comparator. |
+| Current model with adaptive checks | Isolate the difference between models under the same interface, scoring rule and budget. |
+| Nonadaptive replay | Give a fresh session the exact evidence acquired by the adaptive arm in a single batch. This secondary control asks whether evidence selection or subsequent reasoning accounts for an advantage. |
+| Prespecified numerical methods | Compare with calibration arithmetic, lagged correlation, interaction models and temporal prediction models chosen through grouped development validation. Report costs and the strongest locked method. |
+| Human experts, with and without assistance | Give both groups the same menu of checks. Randomize distinct cases within reviewer and counterbalance order. Nobody sees the same case twice. |
+
+For a feasibility estimate, three runs per case in the two primary arms require 720 model runs. The additional model and replay comparisons each require another 360 for full coverage. Determine their scope and expert allocation with the partner before freezing the study. A small calibration run would establish cost and whether the full comparison is feasible. Either direct access or experiments run by OpenAI on isolated synthetic cases would work.
+
+### Decisions and scoring
+
+Require one machine-checkable forecast, the expected direction and time window, a competing explanation and a check that could falsify the forecast. Permit separate abstentions on mechanism and prediction. A model may correctly predict a relationship without identifying its cause. Record invalid replies, tool failures, actual costs, latency and all reviewer overrides. Keep the unedited model score separate from the final assisted decision.
+
+- **Primary outcome.** Compare adaptive and fixed checks on the proportion of identifiable planted cases recovered and replicated. Define acceptable equivalent rules, timing tolerances and minimum predictive improvement over the best fixed statistical reference by task on development data. Lock them before evaluating. Count abstention or failure on a resolvable positive case as a missed opportunity.
+- **False claims.** Track positive claims on null cases, physiological attributions for instrument-only changes and unsupported explanations on ambiguous cases separately. Report coverage, appropriate abstention, timeouts, cost per recovery and conditional performance among answered cases. A technical failure gets no credit for abstaining.
+- **Uncertainty.** Average repeated runs within case. Compare methods within the same cases and report family-specific results. Estimate paired 95% intervals by resampling independent families and then cases within family when enough families are available. Otherwise report descriptive results and leave-one-family-out sensitivity. Account for repeated reviewers in expert comparisons. Prespecify multiplicity handling for secondary endpoints.
+- **Decision.** Define the smallest worthwhile recovery gain and acceptable increase in unsupported claims before the test. A gain that disappears on a new family, comes with excess false claims or remains uncertain calls for further study. Even zero false claims in 30 independent null cases would yield a one-sided 95% upper limit near 9.5% under a binomial model. This pilot could guide a larger evaluation, not establish deployment safety.
+
+## What would change our next experiment?
+
+A model might propose that the sequence of cardiovascular recovery following social feedback predicts self-reported threat at comparable arousal. We would ask which sensor effect could reproduce the sequence, and which change in the experimental setup would separate the two accounts. Our [prospective study](appraisal.md) describes the measurements and independent reports needed. Any human study requires its own scientific review, permitted data flows and replication plan. A laboratory should be able to receive a reviewed test specification and evaluate it locally.
+
+## Supporting signal exercises
+
+The [calibration exercise](results.md), [appraisal simulation](appraisal.md) and [desktop reconstruction](native.md) have separate technical notes. These two smaller exercises illustrate the signal operations used in the preview.
 
 ### Timing
 
@@ -26,45 +73,6 @@ The generator selects two inputs and a direction. The response follows their sig
 
 This split exposes one danger in discovery. Within training, the product of any two inputs equals the product of the other three. Those two rules predict opposite answers on test events. Training alone cannot distinguish them. The benchmark favors the two-input rule by design. A careful analyst might reasonably abstain or ask for new combinations. A model's score on this puzzle cannot establish superior insight.
 
-Both demonstrations reuse fixed examples on subsequent attempts. They give no estimate of real effect sizes, biological validity or a model's discovery rate.
+Both exercises reuse fixed examples on subsequent attempts. They give no estimate of real effect sizes, biological validity or a model's discovery rate.
 
-## Proposed blinded evaluation
-
-### Material and separation
-
-Start with a provisional 120 synthetic cases. Use 60 with planted relationships, 30 with no relationship and 30 with misleading artifacts or insufficient timing information. Include conditional delays, interactions, changes of state and person-to-person variation. Include negative controls with clock offsets, shared movement, missing samples and smooth but unrelated trends. Some cases should force abstention on a proposed mechanism even when prediction is possible.
-
-A separate evaluator prepares the cases and keeps the labels, generating code and replication data inaccessible to analysts and models. Split by generator family during development. For each evaluation case, separate simulated individuals and sessions between exploratory and replication data. Use new generators, opaque identifiers, randomized order and fresh contexts. Exclude both preview puzzles and their variants from the evaluation.
-
-### Comparisons
-
-| Arm | Available information and actions |
-| --- | --- |
-| Prespecified analyses | Lagged correlations, models with interaction terms, random forests and temporal prediction models. Tune with grouped validation in development and lock the selection procedure. |
-| Human experts | Independent psychophysiologists with the same exploratory data, plots and approved analysis tools. Record their decisions before any assisted review. |
-| Model, single pass | One model receives the exploratory data and a fixed set of descriptive analyses. It returns one testable rule or abstains. |
-| Same model, iterative | Same initial input and total token and compute limits. Allow up to three further requests for approved numerical analyses. No external retrieval or arbitrary code. |
-| Human with AI | Randomize different cases to assisted and unassisted review within each reviewer. Counterbalance order and avoid exposing any reviewer to the same case twice. |
-
-For the first model pilot, plan three independent runs per model arm per case, or 720 runs in total. Record the model version, actual sampling settings, prompts, tool inputs and outputs, cost, latency, failures and review decisions. Use a fixed comparator model under the same conditions if resources permit. A second model would require a separate budget. Final sample sizes and expert allocations depend on a development-stage precision analysis.
-
-### Lock the predictions
-
-Before the evaluator opens replication data, log one rule per case, its expected direction and time window, the predicted outcome, a competing explanation and a condition that would refute it. Record abstentions, invalid responses and timeouts. Enforce an identical rule format and a deterministic scorer for every arm. Reviewers assess interpretability while blinded to the source of each proposal. Do not select the best of repeated model runs.
-
-During development, specify a minimum improvement in held-out prediction loss for each task and calibrate decision thresholds to the same target false positive rate on null cases. Freeze those thresholds, allowed tools and all exclusions before evaluation. Require correct direction, repeatable prediction gain and the prespecified artifact checks to count a recovery. Define equivalent predictive rules in advance to avoid rewarding a particular verbal explanation.
-
-### Scoring and stopping
-
-- **Primary outcome** is the paired difference in recovery rate on planted cases, iterative minus single pass. Average repeated runs within a case. Count abstentions and execution failures as missed recoveries on identifiable positive cases.
-- **Safeguards** include the proportion of unsupported claims among null cases, overconfident mechanism claims in ambiguous cases, coverage, abstentions, invalid responses and total cost per recovery. Report each separately. A failure to return an answer earns no credit for appropriate abstention.
-- **Uncertainty** uses paired 95% bootstrap intervals that resample generator families and cases within family, preserving repeated observations together. Report family-level results, sensitivity to individual families and the small number of independent groups. Account for repeated reviewers in the human comparisons.
-- **Decision** requires improved recovery with no material increase in unsupported claims. Lock an acceptable margin before evaluation. If uncertainty includes no gain, if false claims exceed that margin, or if the effect depends on a single family, treat the finding as inconclusive or negative. Report secondary comparisons with multiplicity control.
-
-The strongest result would be a precise prediction that both the expert and conventional comparison arms missed, followed by independent replication. This would establish value relative to the tested alternatives. It would leave open what other human methods could discover.
-
-## Beyond simulations
-
-Any later human study would need its own approvals, permitted data flows and independent replication sample. Keep participant data under local control. Share synthetic generators, analysis specifications and negative results where permitted. Test proposed changes to the assistant against fresh cases before adopting them. For cross-laboratory work, exchange reviewed hypotheses and test specifications, with each laboratory deciding what it can evaluate and disclose.
-
-[Back to Physiogazing](../README.md)
+[Return to Physiogazing](../README.md)

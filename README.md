@@ -1,60 +1,71 @@
 # Physiogazing
 
-**Can frontier AI find patterns in human physiology that we have never thought to look for?**
+**Can AI tell us which measurement would distinguish a change in human physiology from an error in the recording?**
 
-We can record far more than we can make sense of. A physiological response might depend on when someone moves, what happens socially and which other signals change first. Even a perfectly measured average can hide that relationship.
+We can record far more than we can make sense of. Our goal is to build an integrated environment for experimental psychophysiology, from designing a study and collecting signals to analyzing and sharing results. We want an assistant that can notice a pattern we never thought to look for, propose a way to disprove it and predict what another laboratory will observe.
 
-We call the search for these patterns **Physiogazing**. Our goal is to turn a surprising observation into a prediction that another lab can try to disprove.
+**[Try the preview](#try-the-preview) · [Measured results](docs/results.md) · [SuperNova desktop](docs/desktop.md) · [Proposed Voyager study](docs/protocol.md)**
 
-**Research preview** · [Try the experiments](#try-the-experiments) · [The desktop project](docs/desktop.md) · [Proposed evaluation](docs/protocol.md)
+![Physiogazing investigation with the same change in two physiological traces and two independent instrument checks](assets/evidence.png)
 
-![Physiogazing with two synthetic traces, adjustable delays, and the results for repeated patterns and controls](assets/preview.png)
+## Try the preview
 
-## Try the experiments
+Choose **Code → Download ZIP**, extract the folder and open **index.html**. The preview runs offline in a modern browser. All data are synthetic. It requires no server, installation, account or model key.
 
-Download the ZIP from **Code → Download ZIP**, extract the folder and open **index.html** in a modern browser. Everything runs locally. No installation, account, model key or server is required.
+**The first two minutes.** In **Investigation**, two blocks show a 1.6-second change in how heart rate follows breathing. Spend two checks, choose an explanation and predict what a calibrated recorder would see. Lock your answer. Select **Try the same traces with a different cause**. The original measurements are identical. A different prediction can now be justified. [Inspect the answer key and limitations](docs/results.md).
 
-### 1. Find a difference between two recordings with the same average
+| Open this view | What to try | What it tests |
+| --- | --- | --- |
+| **Challenge & threat** | Move the slider from +100 to −100. | Does a cardiovascular rule still work when movement changes its association with the task? |
+| **SuperNova** | Compare excluding pressure alone with excluding both channels. | Can a cleaning decision remove a genuine response in a second signal? |
+| **Signal lab** | Adjust delays in recordings with identical averages and check 24 additional pairs against 24 controls. | Can a repeatable timing change still have an ambiguous cause? |
+| **Signal lab → Explore discovery** | Combine two measurements and test a rule on new combinations. | Can a social cue or a movement signal matter only in combination with another signal? |
+| **AI in Every Loop** | Inspect the six roles and review a proposed timing change. | Which actions should a researcher allow, inspect or decline? |
 
-In **Signal lab**, both simulated heart-rate traces average 72 bpm. Switch between **Recording A** and **Recording B**. Move the delay sliders until the peaks line up with the breathing trace. Choose **Test on fresh pairs**. Then compare your estimate with **Estimate both by correlation**.
+For a model comparison, open **Try the same investigation with an external model**. Save the synthetic challenge JSON, provide it separately to a model and review each returned request before applying it. The page makes no model calls. All visible reference results come from deterministic code. The scoring rules are open for inspection, so the browser exercises are unsuitable for blinded evaluation.
 
-The first example gives a change of +1.6 seconds. That prediction matches all 24 additional pairs with the planted timing change and none of the 24 no-change controls. A shift in the sensor clock could also explain a delay. What independent evidence would you need before interpreting it as physiology?
+## Why challenge and threat?
 
-### 2. Look for an interaction
+A racing heart may accompany a task someone feels ready for or a demand that feels overwhelming. We want to understand which responses help people perform under pressure, recover from stress and enjoy what they are doing. Can physiological dynamics tell us something about a person's appraisal beyond how activated they feel?
 
-In **Discovery**, a simulated social cue appears alongside pulse, pressure, belt amplitude and movement. None individually predicts the direction of the next pulse change. Open **Try your own rule** and combine two rows. Test your rule on 64 events whose input combinations were absent from training.
+In our **synthetic stress test**, a cardiovascular index drops from 94% to 19% accuracy in the same simulated people when we reverse a movement artifact. The underlying responses stay fixed. These numbers illustrate a failure we planted. They say nothing about human classification accuracy. The [proposed human study](docs/appraisal.md) measures challenge, threat, arousal and pleasantness separately and tests new people, tasks and laboratories.
 
-**Reveal conventional benchmark** shows what a simple interaction search can achieve. In the first example it gets 48 of 64 right, compared with 32 of 64 for any individual input. The generator controls these proportions. Both puzzles have conventional solutions. A useful AI system will have to earn its place against strong alternatives.
+## Where the work began
 
-### 3. Invite an independent prediction
+Our lab's public [POPANE dataset in *Scientific Data*](https://www.nature.com/articles/s41597-021-01117-0) covers eight biosignals and 1,157 cases across seven studies. Our [earlier meta-analysis](https://pubmed.ncbi.nlm.nih.gov/29680521/) examined the relationship between cardiovascular responses and performance. Predicting how someone experiences a situation is a separate, open question. This repository includes no participant data from either project.
 
-1. Save a challenge from **Discovery** or **AI in Every Loop** before revealing a solution.
-2. Give only the downloaded JSON to another researcher or a model of your choice. Ask for the rule, a competing explanation and the requested JSON response. An abstention is a valid response.
-3. Keep the same example open. Paste only the JSON response to score the predictions or inspect the suggested delays. Save the timing result for comparison.
+We built **SuperNova** to inspect multimodal recordings, align events, document exclusions and reproduce analyses. The separate desktop engine processed a generated four-minute study for this preview. A pressure artifact overlapped 42 valid heartbeats. Excluding both channels changed task heart rate from 93.387 to 90 bpm. Excluding only pressure preserved the heart-rate response. [Verify the 36 exported summaries](docs/native.md) against an independent reconstruction.
 
-The app makes no model calls. It checks structured replies locally and never executes model-generated code. It contains only generated examples and accepts no participant recordings. The source reveals the answers, so these exercises are suitable for demonstration and debugging. The [proposed blinded study](docs/protocol.md) would use separate, unreleased cases.
+![Reconstruction of a SuperNova pressure-only exclusion retaining all 186 heartbeats in the task](assets/desktop.png)
 
 ## AI in Every Loop
 
-Physiogazing grew out of **SuperNova**, our desktop software for experimental psychophysiology. Our longer-term goal is to connect experiment design, acquisition, processing, analysis and sharing in one research environment. The [desktop capability brief](docs/desktop.md) describes the work implemented so far. This repository contains the standalone browser preview.
-
-| Role | What a researcher should be able to do | SuperNova desktop status |
+| Role | Researcher control | SuperNova desktop status |
 | --- | --- | --- |
-| Explain | Ask how a method works and where it can fail. | Implemented |
-| Observe | Let an assistant inspect a defined part of the analysis. | Implemented |
-| Act | Review a proposed change and its target before applying it. | Implemented |
-| Iterate | Run the next check in light of the last result, within a set budget. | Experimental implementation |
-| Evolve | Turn a recurring failure into a candidate improvement and retest it. | In development |
-| Federate | Let another lab evaluate a reviewed lesson on its own system. | In development |
+| Explain | Inspect the assumptions behind an analysis. | Implemented |
+| Observe | Select the context an assistant can examine. | Implemented |
+| Act | Review a proposed change and its target. | Implemented |
+| Iterate | Choose the next check in light of the last result, within a budget. | Experimental implementation |
+| Evolve | Test a candidate improvement against earlier failures and new cases. | In development |
+| Federate | Let another lab evaluate a reviewed method on its own system. | In development |
 
-## Reproduce the checks
+The [desktop capability brief](docs/desktop.md) describes the underlying research software. This repository contains the standalone Physiogazing preview, with a manual interface for structured proposals.
 
-With Node.js 22 or later, from the extracted folder run
+## The question for OpenAI Voyager
+
+What should a model do when several explanations fit the data equally well? In our [reproducible example](docs/results.md), two known calibration checks suffice. In a real study, the relevant checks change with the instruments, processing pipeline and task. Some opportunities to take a measurement expire when the experiment ends.
+
+We propose testing GPT-Ada on its ability to choose the next measurement under a budget, carry a prediction into an unfamiliar setting and recognize when the answer remains uncertain. We would provide reproducible synthetic failures, blinded replication cases and expert review. Our [evaluation plan](docs/protocol.md) specifies conventional, model and human comparisons. This is a proposal for [OpenAI Voyager](https://openai.com/index/voyager/). No GPT-Ada results or partnership are claimed.
+
+## Reproduce the results
+
+From the repository root with Node.js 22 or later, run
 
 ```sh
-node --test tests/engine.test.js tests/privacy.test.js
+node --test
+node benchmark.js
 ```
 
-[engine.js](engine.js) defines the simulations, scoring and challenge formats. [app.js](app.js) handles the browser UI. The checks cover the timing convention, controls, separation of test inputs, proposal validation, file inventory and offline design. Review changes manually before any wider release.
+The tests cover calibration, matched observations, challenge and threat transfer, desktop export arithmetic, event prediction, proposal validation, file inventory and the offline design. The code uses no third-party packages. For the timing and interaction calculations, see [supporting methods](docs/protocol.md#supporting-signal-exercises).
 
-This preview illustrates research methods. It contains no human measurements, clinical guidance or results from a frontier model.
+Research preview only. No clinical guidance or inferences about identifiable people.

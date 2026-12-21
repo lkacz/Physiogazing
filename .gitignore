@@ -14,3 +14,17 @@
 !/tests/privacy.test.js
 !/assets/
 !/assets/preview.png
+!/assets/evidence.png
+!/evidence.js
+!/review.js
+!/benchmark.js
+!/docs/results.md
+!/docs/native.md
+!/tests/evidence.test.js
+!/docs/native.json
+!/tests/native.test.js
+!/tests/appraisal.test.js
+!/appraisal.js
+!/docs/appraisal.md
+!/assets/appraisal.png
+!/assets/desktop.png

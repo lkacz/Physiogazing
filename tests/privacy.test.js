@@ -9,6 +9,10 @@ const allowed = new Set([
   'README.md', '.gitignore', 'index.html', 'styles.css', 'app.js', 'engine.js',
   'docs/desktop.md', 'docs/protocol.md', 'assets/preview.png',
   'tests/engine.test.js', 'tests/privacy.test.js',
+  'assets/evidence.png', 'evidence.js', 'review.js', 'benchmark.js',
+  'docs/results.md', 'docs/native.md', 'tests/evidence.test.js',
+  'docs/native.json', 'tests/native.test.js', 'tests/appraisal.test.js', 'appraisal.js',
+  'docs/appraisal.md', 'assets/appraisal.png', 'assets/desktop.png',
 ]);
 
 function walk(dir = '') {
@@ -53,7 +57,7 @@ test('Only reviewed preview files with no obvious credentials or local paths', (
   assert.equal(names.length, allowed.size, 'Expected the complete preview inventory');
   for (const name of names) {
     const bytes = readPublicFile(name);
-    if (name === 'assets/preview.png') {
+    if (name.startsWith('assets/')) {
       assert(bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')), 'Expected a PNG');
       continue;
     }
@@ -65,12 +69,12 @@ test('Only reviewed preview files with no obvious credentials or local paths', (
 });
 
 test('The page loads local code only and has no submission or network hooks', () => {
-  const scripts = /<script(?:\s+(?:defer|type=["']module["']))*\s+src=["'](?:\.\/)?(?:app|engine)\.js["'](?:\s+(?:defer|type=["']module["']))*\s*>\s*<\/script\s*>/gi;
+  const scripts = /<script(?:\s+(?:defer|type=["']module["']))*\s+src=["'](?:\.\/)?(?:app|engine|evidence|review|appraisal)\.js["'](?:\s+(?:defer|type=["']module["']))*\s*>\s*<\/script\s*>/gi;
   const active = /<\s*(?:script|iframe|form|object|embed)\b|<[\w-]+[^>]*\son[a-z]+\s*=|javascript\s*:|(?:src|href|action)\s*=\s*["']?\s*(?:https?:|\/\/|data:)/i;
   const network = /\b(?:fetch|sendBeacon|import|importScripts|eval|Function)\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource|RTCPeerConnection|SharedWorker|Worker|serviceWorker)\b/;
   const external = /\b(?:import|from)\s*["'](?!\.\/(?:app|engine)\.js["'])|@import\b|url\(\s*["']?(?:https?:|\/\/)/i;
   for (const name of inventory()) {
-    if (!['index.html', 'styles.css', 'app.js', 'engine.js'].includes(name)) continue;
+    if (!['index.html', 'styles.css', 'app.js', 'engine.js', 'review.js', 'evidence.js','appraisal.js'].includes(name)) continue;
     const text = readPublicFile(name).toString('utf8');
     if (name === 'index.html') {
       assert(/<meta\s+http-equiv="Content-Security-Policy"\s+content="[^"]*\bconnect-src\s+'none'\s*[;"]/i.test(text),

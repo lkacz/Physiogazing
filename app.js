@@ -29,11 +29,11 @@ function pause() {
   el("play").setAttribute("aria-label","Play cursor");
 }
 function navigate() {
-  const id = ["lab","loops","research","discovery"].find(x => "#" + x === location.hash) || "lab";
+  const id = ["investigate","appraisal","desktop","lab","loops","research","discovery"].find(x => "#" + x === location.hash) || "investigate";
   pause();
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll("nav a").forEach(a => {
-    if (a.hash === "#" + id) a.setAttribute("aria-current","page");
+    if (a.hash === "#" + (id==="discovery" ? "lab" : id)) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
   });
   window.scrollTo(0,0);
