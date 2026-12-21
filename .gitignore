@@ -1,0 +1,16 @@
+# Deny by default. Review the asset inventory and tests before adding paths.
+*
+!/.gitignore
+!/README.md
+!/index.html
+!/styles.css
+!/app.js
+!/engine.js
+!/docs/
+!/docs/desktop.md
+!/docs/protocol.md
+!/tests/
+!/tests/engine.test.js
+!/tests/privacy.test.js
+!/assets/
+!/assets/preview.png
