@@ -20,7 +20,7 @@ The command line also accepts `--finapres` for the reviewer, `--open-study PATH`
 1. Inspect reconstructed systolic pressure (`reSYS`) around 49 seconds and again from 210 to 216 seconds. Compare the second interval with the heart-rate channel. The generator inserts a prolonged pressure disturbance there.
 2. Use **Run Detection** and **Run QC** to inspect which samples were flagged. The example starts with the original measurements. A detection label is a suggestion for review.
 3. In **Analysis Exclusions**, compare excluding the interval for the pressure signal alone with excluding it across signals. Review the four phase summaries and sample counts before exporting.
-4. Press **Ctrl+Shift+G** to inspect an AI guidance prompt built from the current state. Review the context and redaction controls. Generating this prompt locally requires no provider.
+4. Choose **AI → Explore patterns…** for **AI Physiogazing**. The editable question asks for unexpected relationships across signals and phases, possible artifacts and tests of each idea. Inspect the available study summaries and redaction controls before sharing. **Ctrl+Shift+G** starts a blank question. Preparing either prompt is local and requires no provider.
 5. For optional chat, see **AI → AI Chat Settings** and **Ctrl+Shift+A**. **AI → Autonomous Analysis** opens the experimental planner. Review the scope and budget before starting a run. See [privacy](docs/PRIVACY.md).
 
 This example illustrates review decisions. The values were generated to exercise the software. They provide no evidence about human responses.

@@ -133,6 +133,7 @@ class WelcomeScreen(QScrollArea):
             QLabel { color: #b7c9db; font-size: 14px; }
             QLabel#title { color: #f5f9ff; font-size: 35px; font-weight: 700; }
             QLabel#heading { color: #eef6ff; font-size: 21px; font-weight: 600; }
+            QLabel#exploration { color: #83efe0; font-size: 18px; font-weight: 600; }
             QLabel#rowTitle { color: #e2edf8; font-size: 15px; font-weight: 600; }
             QLabel#step { color: #6de0d1; font-size: 14px; font-weight: 600; }
             QLabel#small { color: #a7bbce; font-size: 13px; }
@@ -226,10 +227,10 @@ class WelcomeScreen(QScrollArea):
 
     def _studies(self):
         layout = QVBoxLayout()
-        layout.setSpacing(10)
+        layout.setSpacing(7)
         layout.addWidget(self._label("Study workspace", "heading"))
-        layout.addWidget(self._label("Create a study to add recordings, or pick up where you left off."))
-        layout.addSpacing(5)
+        layout.addWidget(self._label("Add recordings or pick up where you left off."))
+        layout.addSpacing(3)
         self._btn_create = self._button("New study", self.create_study_requested,
                                         "Create an empty study (Ctrl+N)", "new")
         self._btn_open = self._button("Open study", self.open_study_requested,
@@ -244,9 +245,17 @@ class WelcomeScreen(QScrollArea):
                                          "Open a fresh, editable example with four phases.")
         self._btn_reviewer = self._button("Finapres reviewer", self.reviewer_requested,
                                           "Switch to the single-session reviewer or browse a catalog.")
-        layout.addWidget(self._btn_example)
-        layout.addWidget(self._btn_reviewer)
-        layout.addSpacing(4)
+        shortcuts = QHBoxLayout()
+        shortcuts.addWidget(self._btn_example)
+        shortcuts.addWidget(self._btn_reviewer)
+        layout.addLayout(shortcuts)
+        layout.addWidget(self._divider())
+        layout.addWidget(self._label("AI Physiogazing", "exploration"))
+        layout.addWidget(self._label(
+            "What patterns might we never think to look for? Ask AI to explore how signals "
+            "change together within one person and between people across situations."
+        ))
+        layout.addWidget(self._label("In a study, choose AI → Explore patterns…", "small"))
         self._recent_label = self._label("Recent studies", "rowTitle")
         layout.addWidget(self._recent_label)
         self._recent_list = QListWidget()

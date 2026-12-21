@@ -19,6 +19,8 @@ Physiogazing is a Windows desktop application for experimental psychophysiology,
 
 ## AI in Every Loop
 
+**AI Physiogazing** asks what we might miss when we examine signals one at a time. Open a study and choose **AI → Explore patterns…** to prepare a question about changes within a person or, for time-linked recordings, between people. The prompt asks for evidence from the available summaries and segment results, alternative explanations and a way to test each hypothesis. You can edit it locally before deciding what to share.
+
 On the welcome page, **Study steps** explains how AI can help from import through export. Switch to **Six loops** for the capabilities below. Open **AI** from the study workspace to use them. **Get AI Guidance** builds a request locally from the current analysis. Read the context and change the privacy options before deciding whether to share it. **AI Chat** and **Autonomous Analysis** require a separately configured provider. The application does not include model access.
 
 | Loop | What a researcher can do today |

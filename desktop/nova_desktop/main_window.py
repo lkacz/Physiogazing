@@ -2262,6 +2262,11 @@ class MainWindow(QMainWindow):
         help_menu.addAction(self._act_clear_autonomy_memory)
 
         self._ai_menu.addAction(self._act_llm_guidance)
+        self._act_explore_patterns = QAction("Explore &patterns…", self)
+        self._act_explore_patterns.setStatusTip(
+            "AI Physiogazing · Review an exploration question and study summaries locally."
+        )
+        self._ai_menu.addAction(self._act_explore_patterns)
         self._ai_menu.addAction(self._act_ai_chat)
         self._ai_menu.addAction(self._act_ai_settings)
         self._ai_menu.addSeparator()
@@ -2512,7 +2517,7 @@ class MainWindow(QMainWindow):
             self._act_add_folder, self._act_study_settings, self._act_print,
             self._act_export, self._act_export_bids, self._act_generate_dataset,
             self._act_load_segments, self._act_run_detection, self._act_run_qc,
-            self._act_compute_segments,
+            self._act_compute_segments, self._act_explore_patterns,
         ):
             action.setEnabled(in_study)
 
@@ -2944,6 +2949,7 @@ class MainWindow(QMainWindow):
         self._act_undo.triggered.connect(self._on_undo)
         self._act_redo.triggered.connect(self._on_redo)
         self._act_llm_guidance.triggered.connect(self._on_open_llm_guidance)
+        self._act_explore_patterns.triggered.connect(self._on_explore_patterns)
         self._act_ai_chat.triggered.connect(self._on_open_ai_chat)
         self._act_ai_settings.triggered.connect(self._on_open_ai_settings)
         self._act_autonomy.triggered.connect(self._on_open_autonomy)
@@ -30444,6 +30450,19 @@ class MainWindow(QMainWindow):
     def _on_open_llm_guidance(self) -> None:
         """Open the LLM Guidance Prompt dialog."""
         self._open_llm_guidance_contextual()
+
+    def _on_explore_patterns(self) -> None:
+        """Prepare an editable AI Physiogazing question for local review."""
+        self._open_llm_guidance_contextual(
+            question=(
+                "What unexpected patterns might we have missed across signals and conditions? "
+                "Use the available summaries and segment results. Examine changes within each "
+                "person and, if recordings are linked in time, between people. "
+                "For each hypothesis, cite specific measurements, consider artifacts, timing "
+                "errors and shared events, and suggest a test that could rule it out. "
+                "If evidence is missing or stale, say what to compute or refresh first."
+            ),
+        )
 
     def _open_llm_guidance_contextual(
         self,

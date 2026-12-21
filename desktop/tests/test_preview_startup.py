@@ -159,6 +159,7 @@ def test_full_workspace_welcome_and_editable_example(tmp_path, monkeypatch):
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QLabel, QMessageBox
     from nova_desktop import preview_study
+    from nova_desktop.dialogs.llm_guidance_dialog import LLMGuidanceDialog
     from nova_desktop.main_window import MainWindow
 
     app = QApplication.instance() or QApplication([])
@@ -172,10 +173,16 @@ def test_full_workspace_welcome_and_editable_example(tmp_path, monkeypatch):
     page = window._welcome_screen
     assert page.isVisible() and window._study is None
     assert window._act_new_study.isEnabled() and window._act_open_study.isEnabled()
+    explore = window._act_explore_patterns
+    assert explore in window._ai_menu.actions() and not explore.isEnabled()
     for index, count in [(0, 5), (1, 6), (0, 5)]:
         page._guide_tabs.button(index).click()
         QTest.qWait(20)
         assert page._guide_pages.currentIndex() == index
+        title = page.findChild(QLabel, "exploration")
+        assert title.isVisible() and title.text() == "AI Physiogazing"
+        assert any(explore.text().replace("&", "") in label.text()
+                   for label in page.findChildren(QLabel) if label.isVisible())
         assert len(page._guide_pages.currentWidget().findChildren(QLabel, "rowTitle")) == count
         assert page.horizontalScrollBar().maximum() == 0
     page._btn_example.click()
@@ -186,9 +193,20 @@ def test_full_workspace_welcome_and_editable_example(tmp_path, monkeypatch):
     assert not errors and window._study is not None
     assert not page.isVisible() and len(window._state.segment_defs) == 4
     assert window._act_ai_chat.isEnabled()
+    assert explore.isEnabled()
+    dialogs = []
+    monkeypatch.setattr(LLMGuidanceDialog, "exec", lambda dialog: dialogs.append(dialog))
+    explore.trigger()
+    dialog, = dialogs
+    question = dialog._question_edit.toPlainText()
+    assert "unexpected patterns" in question and "hypothesis" in question
+    assert not dialog._question_edit.isReadOnly() and question in dialog._prompt_text
+    assert not dialog._snapshot_generation_failed and dialog._snapshot["study"]["name"].startswith("ST-")
+    assert str(tmp_path) not in dialog._prompt_text and window._ai_chat_dialog is None
     window._act_close_study.trigger()
     QTest.qWait(20)
     assert not errors and window._study is None and page.isVisible()
+    assert not explore.isEnabled()
     assert page._recent_list.count() > 0
     window.hide()
     window.deleteLater()
