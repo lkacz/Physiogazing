@@ -1,21 +1,28 @@
 # Physiogazing
 
-**Can AI tell us which measurement would distinguish a change in human physiology from an error in the recording?**
+**When a physiological response and a recording error produce identical signals, can AI decide what to measure next?**
 
-We can record far more than we can make sense of. Our goal is to build an integrated environment for experimental psychophysiology, from designing a study and collecting signals to analyzing and sharing results. We want an assistant that can notice a pattern we never thought to look for, propose a way to disprove it and predict what another laboratory will observe.
+We can record far more than we can make sense of. We are building Physiogazing to help experimental psychophysiologists discover patterns across the body, behavior and social interactions. Our first question is whether the timing of cardiovascular and respiratory responses helps distinguish **challenge from threat at similar levels of arousal**. A recording artifact can look just as convincing as a discovery.
 
-**[Try the preview](#try-the-preview) · [Measured results](docs/results.md) · [SuperNova desktop](docs/desktop.md) · [Proposed Voyager study](docs/protocol.md)**
+**[Download the offline preview](https://github.com/lkacz/Physiogazing/archive/refs/heads/main.zip) · [Inspect a failure](docs/transfer.md) · [Read the Voyager proposal](docs/protocol.md) · [Reproduce the results](#reproduce-the-results)**
 
-![Physiogazing investigation with the same change in two physiological traces and two independent instrument checks](assets/evidence.png)
+### A two-minute research problem
+
+Heart rate appears to follow breathing **1.6 seconds later** in the second block. The effect repeats. In one simulation the entire change disappears when we recalibrate the recorder. In another the change survives. The original waveforms are identical.
+
+We want to work with OpenAI through [Voyager](https://openai.com/index/voyager/) to test whether GPT-Ada can choose an informative check while it is still possible to collect it, revise a hypothesis and predict what will replicate on a new device. We would return reproducible failure cases and expert assessments, including cases where the right answer is to withhold judgment.
+
+![Two synthetic recordings and independent instrument checks in Physiogazing](assets/evidence.png)
 
 ## Try the preview
 
-Choose **Code → Download ZIP**, extract the folder and open **index.html**. The preview runs offline in a modern browser. All data are synthetic. It requires no server, installation, account or model key.
+[Download the ZIP](https://github.com/lkacz/Physiogazing/archive/refs/heads/main.zip), extract the folder and open **index.html**. The preview runs offline in a modern browser without a server, installation or model key. All measurements are synthetic. The results here come from deterministic methods. No GPT-Ada evaluation has been conducted.
 
-**The first two minutes.** In **Investigation**, two blocks show a 1.6-second change in how heart rate follows breathing. Spend two checks, choose an explanation and predict what a calibrated recorder would see. Lock your answer. Select **Try the same traces with a different cause**. The original measurements are identical. A different prediction can now be justified. [Inspect the answer key and limitations](docs/results.md).
+In **Investigation**, try **Check the clocks** and **Check the processing**. Choose an explanation and predict the delay change after calibration. Lock your answer. Select **Try the same traces with a different cause** and compare the predictions. [Inspect the answer key and limitations](docs/results.md).
 
 | Open this view | What to try | What it tests |
 | --- | --- | --- |
+| **Lab transfer** | Fit on Lab A, lock the rule, then inspect B02. | [Two rules score 16/16 in A. One falls to 8/16 in B.](docs/transfer.md) |
 | **Challenge & threat** | Move the slider from +100 to −100. | Does a cardiovascular rule still work when movement changes its association with the task? |
 | **SuperNova** | Compare excluding pressure alone with excluding both channels. | Can a cleaning decision remove a genuine response in a second signal? |
 | **Signal lab** | Adjust delays in recordings with identical averages and check 24 additional pairs against 24 controls. | Can a repeatable timing change still have an ambiguous cause? |
@@ -49,13 +56,13 @@ We built **SuperNova** to inspect multimodal recordings, align events, document 
 | Evolve | Test a candidate improvement against earlier failures and new cases. | In development |
 | Federate | Let another lab evaluate a reviewed method on its own system. | In development |
 
-The [desktop capability brief](docs/desktop.md) describes the underlying research software. This repository contains the standalone Physiogazing preview, with a manual interface for structured proposals.
+The [desktop capability brief](docs/desktop.md) describes the separate research software. This repository contains the standalone browser preview, a manual interface for structured proposals and tests. The desktop source, participant recordings and study notes stay outside this preview.
 
-## The question for OpenAI Voyager
+## What would count as progress?
 
-What should a model do when several explanations fit the data equally well? In our [reproducible example](docs/results.md), two known calibration checks suffice. In a real study, the relevant checks change with the instruments, processing pipeline and task. Some opportunities to take a measurement expire when the experiment ends.
+Two known calibration checks solve all 256 identifiable cases in our [timing benchmark](docs/results.md). There is no score left to gain on those cases. A harder test gives the model unfamiliar instruments, different measurement costs and a limited time to act.
 
-We propose testing GPT-Ada on its ability to choose the next measurement under a budget, carry a prediction into an unfamiliar setting and recognize when the answer remains uncertain. We would provide reproducible synthetic failures, blinded replication cases and expert review. Our [evaluation plan](docs/protocol.md) specifies conventional, model and human comparisons. This is a proposal for [OpenAI Voyager](https://openai.com/index/voyager/). No GPT-Ada results or partnership are claimed.
+Our [proposed blinded pilot](docs/protocol.md) would compare adaptive requests with a fixed expert schedule using the same model and budget. We would measure how often a prediction survives a new task or device, how often the model mistakes artifacts for physiological responses and when it recognizes insufficient evidence. We would start with independently generated synthetic cases. The [human study](docs/appraisal.md) is a separate proposal.
 
 ## Reproduce the results
 
@@ -66,6 +73,6 @@ node --test
 node benchmark.js
 ```
 
-The tests cover calibration, matched observations, challenge and threat transfer, desktop export arithmetic, event prediction, proposal validation, file inventory and the offline design. The code uses no third-party packages. For the timing and interaction calculations, see [supporting methods](docs/protocol.md#supporting-signal-exercises).
+The tests cover calibration, matched observations, challenge and threat, transfer across instruments, desktop export arithmetic, event prediction, proposal validation, file inventory and the offline design. The code uses no third-party packages. For the timing and interaction calculations, see [supporting methods](docs/protocol.md#supporting-signal-exercises).
 
 Research preview only. No clinical guidance or inferences about identifiable people.

@@ -13,6 +13,7 @@ Our goal is an assistant that can name the competing explanations, decide which 
 - A published multimodal resource, [POPANE](https://www.nature.com/articles/s41597-021-01117-0), and experience with the theory and measurement of challenge and threat. The synthetic pilot needs no participant records.
 - The [SuperNova desktop workflow](desktop.md) for reviewing signals and tracing analysis decisions. A [reconstructed export](native.md) shows that the scope of one exclusion can change a result on an unaffected channel.
 - An [executable comparison](results.md) of six explanations for the same signals. Fixed checks solve the well-specified cases. This establishes that our scoring and evidence interface work on a small example. It also sets a limit on what the example can show about AI.
+- A [transfer experiment](transfer.md) in which two rules agree on every development observation. One would remove two genuine changes on a different simulated device. In a third setting the available measurements cannot distinguish all the causes, regardless of computation.
 - A way to return reproducible model failures. Each case would include a minimal synthetic input, competing explanations, allowed checks, the model's public requests and answers, the independent result and an expert assessment of the failure.
 
 ## Three proposed stages

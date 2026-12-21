@@ -167,7 +167,7 @@ button:disabled{opacity:.55;cursor:default}
 .item:disabled:not(.taken) strong{color:#516280}
 #appraisal .delays{display:block}
 #appraisal .scope .pair{width:auto}
-@media(max-width:1110px){
+@media(max-width:1230px){
   .top{flex-wrap:wrap;padding-top:14px;gap:0}
   nav{order:3;justify-content:space-between;width:100%;gap:10px;flex-wrap:wrap}
   nav a{padding:15px 0 10px}
@@ -200,4 +200,69 @@ button:disabled{opacity:.55;cursor:default}
   .score{grid-template-columns:1fr 64px;gap:6px}.marks{grid-row:2;grid-column:span 2}
   .bridge{padding:18px}.wide{white-space:normal}.metrics small{font-size:.71rem}
   .packet .primary{white-space:normal}footer.shell{flex-wrap:wrap}
+}
+
+/* Paired pressure windows and cross-lab review */
+#transfer{font-variant-numeric:tabular-nums}
+#transfer .intro>div{max-width:870px}
+#trScope .scopehead{margin-bottom:14px;flex-wrap:wrap}
+#trScope .signal{flex-wrap:wrap;justify-content:flex-start;gap:6px 25px;margin-bottom:0}
+#trScope .signal b{color:var(--orange);margin-left:3px}
+#trScope #trChange{color:var(--teal)}
+#trScope .teal{border-radius:1px}
+#trPlot{display:block;width:100%;height:187px;margin:6px 0}
+#trPlot text{font-size:13px;fill:#bdd0e8}
+#trPlot .trGrid{stroke:#314664;stroke-dasharray:3 5}
+#trPlot .trPrimary{stroke:var(--orange);stroke-width:2.5}
+#trPlot .trSecondary{stroke:var(--teal);stroke-width:2.5;stroke-dasharray:7 4}
+#trPlot .trSecondMark{fill:var(--teal);font-weight:650;font-size:15px}
+#trPlot .trFirstMark{fill:var(--orange);font-weight:650;font-size:15px}
+#trPlot circle.trFirstMark{stroke:#101f35;stroke-width:1.5px}
+.trFinding{border-top:1px solid #354d6b;padding-top:12px;flex-wrap:wrap;font-size:.95rem;gap:2px 12px}
+.trFinding span{color:#c9dcf5}
+#trExplanation{color:#b4c8e3;font-size:.88rem;margin:6px 0 14px;min-height:3em}
+#trCases{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:auto}
+#trCases button{font-size:.84rem;min-height:34px;background:#163e49;color:#8ef2db;border-radius:6px;border:1px solid transparent;padding:4px 1px}
+#trCases .trMiss{background:#49332e;color:#ffc69b}
+#trCases button:hover{border-color:currentColor}
+#trCases button[aria-pressed=true]{color:#102239;background:#f3f8ff}
+.trKey{font-size:.78rem;color:#c0d0e7;margin-top:8px;flex-wrap:wrap;gap:4px}
+.trControls{display:flex;flex-direction:column}
+.trControls p{font-size:.9rem;margin:10px 0 16px}
+.trModes{display:flex;background:#f2f5fb;border-radius:10px;padding:4px;gap:3px;margin-top:16px}
+.trModes button{flex:1;padding:8px 4px;color:#415474}
+.trModes button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #0f316329;color:var(--blue);opacity:1}
+.trModes button:enabled:hover{background:#e2ebff}
+.trControls label,.trTraining{font-weight:650;font-size:.93rem}
+.trControls output{color:var(--blue);font-size:1.05rem}
+#trTolerance{margin:5px 0}
+.trRange{font-size:.78rem;color:var(--muted)}
+.trTraining{margin:16px 0;padding-top:12px;border-top:1px solid var(--edge)}
+#trScore{font-size:1.4rem}
+#trStatus{margin:11px 0 0;font-size:.84rem}
+#trTrial{color:var(--blue);font-size:.89rem;white-space:nowrap}
+#trResults{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:17px 0}
+#trResults article{padding:16px;background:#f2f6fc;border-radius:12px;font-size:.88rem}
+#trResults h3{margin:0 0 5px;font-size:1rem}
+#trResults small{font-weight:500;margin-left:5px}
+#trResults small,#trResults span{color:var(--muted)}
+#trResults strong{font-size:1.45rem;color:var(--blue)}
+#trResults dl{margin:8px 0 0;padding-top:8px;border-top:1px solid #d5e0f0}
+#trResults dd{margin:0;font-weight:650}
+.trShortcuts{display:flex;gap:9px;flex-wrap:wrap}
+@media(max-width:980px){
+  #trPlot .trTick{display:none}
+  #trCases{gap:4px}
+}
+@media(max-width:820px){
+  #trResults{grid-template-columns:1fr}
+  #trResults dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
+}
+@media(max-width:560px){
+  nav{grid-template-columns:repeat(3,auto);justify-content:space-between}
+  #trCases{grid-template-columns:repeat(4,1fr);gap:5px}
+  #trCases button{min-height:37px}
+  #trScope .signal{gap:5px 15px}
+  #trResults dl{display:block}
+  .trShortcuts button{flex:1;padding:9px 10px;font-size:.84rem}
 }

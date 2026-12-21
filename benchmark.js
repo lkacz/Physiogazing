@@ -3,6 +3,7 @@
 const assert = require("node:assert/strict");
 const V = require("./evidence.js");
 const appraisal = require("./appraisal.js");
+const pressure = require("./transfer.js");
 const names = ["Uncorrected repeat", "Clocks only", "Both checks"];
 const strategies = [
   {checks:["repeat"], solve:({results})=>({decision:"response", residual:results.repeat.change})},
@@ -49,5 +50,12 @@ if (require.main===module) {
   });
   console.log("Same simulated test group under three movement associations");
   console.table(alignment);
+  const fitted = pressure.fit();
+  console.log("Pressure rules tested on the same 16 synthetic cases per lab");
+  console.table([fitted, {mode:"change",tolerance:2}, {mode:"change",tolerance:5}].flatMap(rule =>
+    ["A","B","C"].map(lab=>{
+      const {correct,falseExclusions,missedOffsets,unsupported,deferred}=pressure.compare(lab, rule);
+      return {lab, ...rule, correct, falseExclusions, missedOffsets, unsupported, deferred};
+    })));
 }
 module.exports={benchmark};

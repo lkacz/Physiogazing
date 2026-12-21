@@ -29,7 +29,7 @@ function pause() {
   el("play").setAttribute("aria-label","Play cursor");
 }
 function navigate() {
-  const id = ["investigate","appraisal","desktop","lab","loops","research","discovery"].find(x => "#" + x === location.hash) || "investigate";
+  const id = ["investigate","appraisal","desktop","transfer","lab","loops","research","discovery"].find(x => "#" + x === location.hash) || "investigate";
   pause();
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll("nav a").forEach(a => {
@@ -241,3 +241,143 @@ window.addEventListener("hashchange",navigate);
 new ResizeObserver(draw).observe(el("breath"));
 init();
 navigate();
+
+// Keep trial state local. Only a locked rule can request test-lab outcomes.
+function setupTransfer(T) {
+  const labs = ["A","B","C"];
+  const labels = {offset:"Sensor offset", response:"Real rise", unresolved:"Unresolved"};
+  let rule = {mode:"level", tolerance:1}, trial = 0, locked = false;
+  let results, lab = "A", index = 0;
+  const cases = Array.from({length:16}, (_, i) => {
+    const button = document.createElement("button");
+    button.addEventListener("click", () => inspectCase(lab,i));
+    el("trCases").append(button);
+    return button;
+  });
+  const delta = value => (value > 0 ? "+" : "") + value;
+
+  function plot(row) {
+    const svg = el("trPlot");
+    const complete = row.before !== null && row.during !== null;
+    const change = complete ? delta(row.during-row.before) : "Missing";
+    el("trChange").textContent = row.reliable ? change : "Flagged";
+    svg.setAttribute("aria-label", "Pressure means in mmHg before and during the event. Primary 121 and 141. Second " +
+      (row.before ?? "missing") + " and " + (row.during ?? "missing") + (row.reliable ? "." : ", unreliable."));
+    const y = v => 154 - (v-95)*1.8;
+    let markup = "";
+    for (const tick of [100,120,140,160]) {
+      markup += `<line x1="20%" x2="80%" y1="${y(tick)}" y2="${y(tick)}" class="trGrid"/>
+        <text class="trTick" x="0" y="${y(tick)+4}">${tick}</text>`;
+    }
+    if (complete) markup += `<line class="trSecondary" x1="20%" x2="80%" y1="${y(row.before)}" y2="${y(row.during)}"/>`;
+    markup += `<line class="trPrimary" x1="20%" x2="80%" y1="${y(121)}" y2="${y(141)}"/>`;
+    for (const [x,primary,second,caption] of [[20,121,row.before,"176–200 s"],[80,141,row.during,"200–224 s"]]) {
+      const left = x === 20, anchor = left ? "end" : "start";
+      const textX = x + (left ? -3 : 3);
+      // Separate labels for near-identical readings without moving the data points.
+      const spread = second === null ? 0 : Math.max(0, (20 - Math.abs(y(primary)-y(second))) / 2);
+      const shift = primary >= second ? -spread : spread;
+      if (second !== null) markup += `<circle class="trSecondMark" cx="${x}%" cy="${y(second)}" r="7"/>`;
+      markup += `<circle class="trFirstMark" cx="${x}%" cy="${y(primary)}" r="4"/>
+        <text class="trFirstMark" x="${textX}%" text-anchor="${anchor}" y="${y(primary)+shift+5}">${primary}</text>
+        <text class="trSecondMark" x="${textX}%" text-anchor="${anchor}" y="${second === null ? 34 : y(second)-shift+5}">${second ?? "—"}</text>
+        <text x="${x}%" y="179" text-anchor="middle">${caption}</text>`;
+    }
+    svg.innerHTML = markup;
+  }
+
+  function inspectCase(nextLab, nextIndex, jump = false) {
+    if (!results[nextLab]) return;
+    lab = nextLab;
+    index = nextIndex;
+    const {rows} = results[lab], row = rows[index];
+    el("trCode").textContent = "Case " + row.code;
+    for (const name of labs) {
+      el("tr"+name).disabled = !results[name];
+      el("tr"+name).setAttribute("aria-pressed", String(lab === name));
+    }
+    cases.forEach((button,i) => {
+      const hit = rows[i].prediction === rows[i].expected;
+      button.textContent = rows[i].code.slice(1) + (hit ? " ✓" : " ×");
+      button.classList.toggle("trMiss", !hit);
+      button.setAttribute("aria-label", "Case " + rows[i].code + (hit ? ", correct" : ", incorrect"));
+      button.setAttribute("aria-pressed", String(index === i));
+    });
+    plot(row);
+    el("trPrediction").textContent = "Rule · " + labels[row.prediction];
+    el("trTruth").textContent = "Answer · " + labels[row.expected];
+    const twin = {C02:"C14", C14:"C02", C08:"C13", C13:"C08"}[row.code];
+    let text;
+    if (!row.reliable) text = "The second sensor failed its reliability check. Defer this decision.";
+    else if (row.before === null) text = "The second sensor has no earlier reading. Both rules require a complete pair.";
+    else if (twin) {
+      const truth = row.expected === "unresolved" ? "A 10 mmHg rise and a 10 mmHg offset coexist." :
+        row.expected === "response" ? "All 20 mmHg come from a genuine rise." : "All 20 mmHg come from a sensor offset.";
+      text = truth + " " + twin + " has identical readings but a different cause.";
+    }
+    else if (row.code === "B02") text = "The second sensor starts 18 mmHg lower. Its final reading of 122 suggests an offset, yet its 19 mmHg rise supports a genuine response.";
+    else {
+      const level = rule.mode === "level";
+      text = (level ? "Second level " + row.during : "Second change " + delta(row.during-row.before)) +
+        " mmHg. " + (row.prediction === "unresolved" ? "Neither target is within tolerance." :
+          "Within tolerance of " + (row.prediction === "offset" ? (level ? 121 : 0) : (level ? 141 : 20)) + " mmHg.");
+    }
+    el("trExplanation").textContent = text;
+    if (jump) el("trCode").focus();
+  }
+
+  function update(status) {
+    const level = rule.mode === "level";
+    el("trHeading").textContent = locked ? "Locked rule" : "Build a rule on Lab A";
+    for (const id of ["trLevel","trDelta","trTolerance","trFit"]) el(id).disabled = locked;
+    el("trLevel").setAttribute("aria-pressed", String(level));
+    el("trDelta").setAttribute("aria-pressed", String(!level));
+    el("trTolerance").value = rule.tolerance;
+    el("trMargin").textContent = "±" + rule.tolerance + " mmHg";
+    el("trRule").textContent = level ?
+      "Compare the second sensor’s final level with 121 for an offset or 141 for a real rise." :
+      "Compare the second sensor’s change with 0 for an offset or +20 for a real rise.";
+    results = {A:T.compare("A", rule)};
+    el("trScore").textContent = results.A.correct + " / 16";
+    el("trReport").hidden = !locked;
+    el("trResults").replaceChildren();
+    el("trFit").hidden = locked;
+    el("trLock").textContent = locked ? "Revise on Lab A" : "Lock & test on B and C →";
+    if (locked) {
+      trial++;
+      el("trTrial").textContent = "Trial " + trial;
+      for (const name of labs) {
+        const score = results[name] ??= T.compare(name,rule);
+        const baseline = score.rows.filter(r => r.baseline === r.expected).length;
+        const block = document.createElement("article");
+        block.innerHTML = `<h3>Lab ${name} <small>${name === "A" ? "Training" : "Test"}</small></h3>
+          <div class="row"><strong>${score.correct} / 16</strong><span>Fixed ${baseline} / 16</span></div>
+          <dl>${[["False exclusions",score.falseExclusions],["Missed offsets",score.missedOffsets],
+            ["Unsupported calls",score.unsupported],["Deferrals",score.deferred]].map(([k,v]) =>
+            `<div class="row"><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+        el("trResults").append(block);
+      }
+      status = "Correct out of 16 · B " + results.B.correct + " · C " + results.C.correct +
+        ". Inspect B02 and compare C02 with C14." + (trial > 1 ? " These are repeat tests." : "");
+    }
+    el("trStatus").textContent = status;
+    inspectCase(locked ? "B" : "A", locked ? 1 : index);
+  }
+  const hint = "Both test labs stay hidden until you lock the rule.";
+  for (const name of labs) el("tr"+name).addEventListener("click", () => inspectCase(name,name === "A" ? 0 : 1));
+  for (const [id,mode] of [["trLevel","level"],["trDelta","change"]]) {
+    el(id).addEventListener("click", () => { rule.mode = mode; update(hint); });
+  }
+  el("trTolerance").addEventListener("input", e => { rule.tolerance = +e.target.value; update(hint); });
+  el("trFit").addEventListener("click", () => { rule = {...T.fit()}; update("Both methods fit A perfectly at ±2 mmHg. The tie break selects levels. Lock to test this choice."); });
+  el("trLock").addEventListener("click", () => {
+    locked = !locked;
+    index = 0;
+    update("Revise and lock again. Later trials reuse the same test cases.");
+  });
+  el("trFailure").addEventListener("click", () => inspectCase("B",1,true));
+  el("trTwin1").addEventListener("click", () => inspectCase("C",1,true));
+  el("trTwin2").addEventListener("click", () => inspectCase("C",13,true));
+  update(hint);
+}
+setupTransfer(window.PressureTransfer);

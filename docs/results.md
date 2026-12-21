@@ -39,7 +39,7 @@ With Node.js 22 or later, run `node benchmark.js` in the repository root. The [b
 | Check clocks, withhold without processing check | 0 | 0 | 0 | 128 |
 | Check both paths, subtract their shifts | 256 | 256 | 0 | 128 |
 
-Here the first two columns credit even a lucky answer and count missed opportunities as zero. The stricter interactive score also requires a supported decision. The clocks-only strategy abstains on every case. The first strategy is an intentionally naive reference that assumes replication implies physiology. These are paired counterexamples, not 384 independent observations. A percentage across them would depend on how often we chose each explanation.
+Here the first two columns credit even a lucky answer and count missed opportunities as zero. The interactive score conservatively requires both checks for attribution. The clocks-only strategy abstains on every case by policy. Under the simulator's assumption that shifts cannot cancel, a measured clock shift that explains the full change could sometimes settle the question alone. The repeat strategy deliberately assumes replication implies physiology. The 384 scenarios are paired counterexamples. A percentage across them would depend on how often we chose each explanation.
 
 **Why the perfect score matters.** We designed the simulator and provided an appropriate calibration tool for each possible instrument error. Arithmetic solves this restricted problem. A model cannot improve on that score. The research question begins when the error mechanisms, costs and useful checks vary and the right next measurement is unknown. The [proposed blinded pilot](protocol.md) would evaluate that question with separate generators.
 

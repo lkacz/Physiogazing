@@ -10,6 +10,7 @@
   <script defer src="engine.js"></script>
   <script defer src="evidence.js"></script>
   <script defer src="appraisal.js"></script>
+  <script defer src="transfer.js"></script>
   <script defer src="app.js"></script>
   <script defer src="review.js"></script>
 </head>
@@ -23,7 +24,7 @@
         </svg>
         <span>Physiogazing<small>Research Preview</small></span>
       </a>
-      <nav aria-label="Main"><a href="#investigate">Investigation</a><a href="#appraisal">Challenge &amp; threat</a><a href="#desktop">SuperNova</a><a href="#lab">Signal lab</a><a href="#loops">AI in Every Loop</a><a href="#research">Research plan</a></nav>
+      <nav aria-label="Main"><a href="#investigate">Investigation</a><a href="#appraisal">Challenge &amp; threat</a><a href="#desktop">SuperNova</a><a href="#transfer">Lab transfer</a><a href="#lab">Signal lab</a><a href="#loops">AI in Every Loop</a><a href="#research">Research plan</a></nav>
       <div class="privacy"><i></i> Offline · Synthetic data</div>
     </div>
   </header>
@@ -48,7 +49,7 @@
           <svg id="viewB" class="trace" role="img" aria-label="Block B with belt and heart rate on standardized scales"></svg>
           <div class="row axis"><span>0 s</span><span>5</span><span>10</span><span>15</span><span>20 s</span></div>
           <div class="row delta"><span>Observed change in delay</span><strong id="obs"></strong></div>
-          <p>Signals in standard deviations. Delay uses all 60 seconds.</p>
+          <p>Signals in standard deviations. Delay compares 270 sample pairs per 60 s block.</p>
         </div>
         <aside class="card chooseChecks">
           <div class="row"><h2>Request evidence</h2><strong id="budget"></strong></div>
@@ -123,6 +124,68 @@
         <p>The simulator establishes which channel is affected. In an experiment, excluding an interval needs independent evidence. Losing pressure during fast heartbeats can still bias pressure estimates.</p>
         <a href="docs/native.md">Inspect the engine settings, exported rows and independent checks →</a>
       </div>
+      <div class="bridge"><div><h2>Would the same decision work in another lab?</h2><p>Use a second pressure sensor to check the rise.</p></div><a href="#transfer">Test across labs →</a></div>
+    </section>
+    <section id="transfer" hidden>
+      <div class="intro"><div>
+        <div class="eyebrow">Lab transfer <span>/</span> Synthetic pressure experiment</div>
+        <h1>Can your rule travel across labs?</h1>
+        <p>The primary sensor always rises by <strong>20 mmHg</strong>. Use a second sensor to decide whether the first one shifted, pressure really rose, or the evidence leaves the cause unresolved.</p>
+      </div></div>
+      <div class="workbench evidence-grid">
+        <div class="scope" id="trScope">
+          <div class="scopehead">
+            <h2 id="trCode" tabindex="-1">Case A01</h2>
+            <div class="seg" role="group" aria-label="Inspect a lab">
+              <button id="trA" aria-pressed="true">Lab A</button>
+              <button id="trB" aria-pressed="false" disabled>Lab B</button>
+              <button id="trC" aria-pressed="false" disabled>Lab C</button>
+            </div>
+          </div>
+          <div class="signal">
+            <span><i class="orange"></i>Primary <b>+20</b></span>
+            <span><i class="teal"></i>Second <b id="trChange"></b></span>
+          </div>
+          <svg id="trPlot" role="img"></svg>
+          <div class="row trFinding"><strong id="trPrediction"></strong><span id="trTruth"></span></div>
+          <p id="trExplanation"></p>
+          <div id="trCases" role="group" aria-label="Inspect a case"></div>
+          <div class="row trKey"><span>✓ Correct &nbsp; × Incorrect</span><span>Window means · mmHg</span></div>
+        </div>
+        <aside class="card trControls">
+          <h2 id="trHeading">Build a rule on Lab A</h2>
+          <div class="trModes" role="group" aria-label="Second sensor comparison">
+            <button id="trLevel" aria-pressed="true">Levels</button>
+            <button id="trDelta" aria-pressed="false">Changes</button>
+          </div>
+          <p id="trRule"></p>
+          <label for="trTolerance">Tolerance <output for="trTolerance" id="trMargin"></output></label>
+          <input type="range" id="trTolerance" min="0" max="9" value="1" step="1">
+          <div class="row trRange"><span>0 · Exact</span><span>9 · Wider</span></div>
+          <div class="row trTraining"><strong>Lab A correct</strong><output id="trScore"></output></div>
+          <button id="trFit" class="outline wide">Fit on Lab A</button>
+          <button id="trLock" class="primary wide">Lock &amp; test on B and C →</button>
+          <p id="trStatus" role="status">Both test labs stay hidden until you lock the rule.</p>
+        </aside>
+      </div>
+      <div id="trReport" class="card result" hidden>
+        <div class="row"><h2>Transfer results</h2><strong id="trTrial"></strong></div>
+        <p>The fixed rule compares levels within 2 mmHg. Correct answers include justified deferrals. Select a case to inspect a decision.</p>
+        <div id="trResults"></div>
+        <div class="trShortcuts" role="group" aria-label="Investigate a test result">
+          <button class="outline" id="trFailure">Inspect B02</button>
+          <button class="outline" id="trTwin1">Compare C02</button>
+          <button class="outline" id="trTwin2">Compare C14</button>
+        </div>
+        <p>Lab B adds a constant bias to some second sensors. Lab C adds larger measurement errors. C02 and C14 give identical readings even though their causes differ. <a href="docs/transfer.md">Inspect the scoring and assumptions</a></p>
+      </div>
+      <details class="card">
+        <summary>How are the rules and scores calculated?</summary>
+        <p>Each point is a 24-second mean. An offset means the primary sensor shifted while pressure held steady. A response means pressure rose by the full 20 mmHg. The simulator scores mixed causes, missing measurements and unreliable readings as unresolved.</p>
+        <p>The tolerance includes both endpoints. A rule defers when neither target matches, or when the second reading is incomplete or unreliable. Fitting searches both methods and all ten tolerances using only the 16 Lab A cases.</p>
+        <p>A false exclusion means the rule called a real response an offset. A missed offset means it failed to identify a sensor shift. An unsupported call assigns a definite cause to an unresolved case. Deferrals include both correct and incorrect unresolved predictions.</p>
+        <p>These are fixed synthetic examples. Revisions reuse the same cases. Scores describe this exercise only.</p>
+      </details>
     </section>
     <section id="lab" hidden>
       <div class="intro">

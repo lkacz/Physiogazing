@@ -13,6 +13,7 @@ const allowed = new Set([
   'docs/results.md', 'docs/native.md', 'tests/evidence.test.js',
   'docs/native.json', 'tests/native.test.js', 'tests/appraisal.test.js', 'appraisal.js',
   'docs/appraisal.md', 'assets/appraisal.png', 'assets/desktop.png',
+  'docs/transfer.md', 'assets/transfer.png', 'transfer.js', 'tests/transfer.test.js',
 ]);
 
 function walk(dir = '') {
@@ -69,12 +70,12 @@ test('Only reviewed preview files with no obvious credentials or local paths', (
 });
 
 test('The page loads local code only and has no submission or network hooks', () => {
-  const scripts = /<script(?:\s+(?:defer|type=["']module["']))*\s+src=["'](?:\.\/)?(?:app|engine|evidence|review|appraisal)\.js["'](?:\s+(?:defer|type=["']module["']))*\s*>\s*<\/script\s*>/gi;
+  const scripts = /<script(?:\s+(?:defer|type=["']module["']))*\s+src=["'](?:\.\/)?(?:app|engine|evidence|review|appraisal|transfer)\.js["'](?:\s+(?:defer|type=["']module["']))*\s*>\s*<\/script\s*>/gi;
   const active = /<\s*(?:script|iframe|form|object|embed)\b|<[\w-]+[^>]*\son[a-z]+\s*=|javascript\s*:|(?:src|href|action)\s*=\s*["']?\s*(?:https?:|\/\/|data:)/i;
   const network = /\b(?:fetch|sendBeacon|import|importScripts|eval|Function)\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource|RTCPeerConnection|SharedWorker|Worker|serviceWorker)\b/;
   const external = /\b(?:import|from)\s*["'](?!\.\/(?:app|engine)\.js["'])|@import\b|url\(\s*["']?(?:https?:|\/\/)/i;
   for (const name of inventory()) {
-    if (!['index.html', 'styles.css', 'app.js', 'engine.js', 'review.js', 'evidence.js','appraisal.js'].includes(name)) continue;
+    if (!['index.html', 'styles.css', 'app.js', 'engine.js', 'review.js', 'evidence.js','appraisal.js', 'transfer.js'].includes(name)) continue;
     const text = readPublicFile(name).toString('utf8');
     if (name === 'index.html') {
       assert(/<meta\s+http-equiv="Content-Security-Policy"\s+content="[^"]*\bconnect-src\s+'none'\s*[;"]/i.test(text),
