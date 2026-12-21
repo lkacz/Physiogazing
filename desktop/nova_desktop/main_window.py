@@ -2933,6 +2933,9 @@ class MainWindow(QMainWindow):
         self._welcome_screen.create_study_requested.connect(self._on_new_study)
         self._welcome_screen.open_study_requested.connect(self._on_open_study)
         self._welcome_screen.recent_study_selected.connect(self._open_study_file)
+        self._welcome_screen.design_requested.connect(self._act_new_from_design.trigger)
+        self._welcome_screen.example_requested.connect(self._open_example_study)
+        self._welcome_screen.reviewer_requested.connect(self._open_finapres_reviewer)
         self._act_export_bids.triggered.connect(self._on_export_bids)
         self._act_generate_dataset.triggered.connect(self._on_generate_dataset)
         self._act_export_params.triggered.connect(self._open_export_parameters)
@@ -3508,6 +3511,33 @@ class MainWindow(QMainWindow):
         update_buttons = getattr(self, "_update_edit_buttons", None)
         if callable(update_buttons):
             update_buttons()
+
+    def _open_example_study(self) -> None:
+        from nova_desktop.preview_study import create_example_study
+
+        try:
+            path = create_example_study()
+        except Exception as exc:
+            logger.exception("Could not create the synthetic study")
+            QMessageBox.warning(self, "Synthetic study", f"Could not create the study. {exc}")
+            return
+        self.open_study(str(path))
+
+    def _open_finapres_reviewer(self) -> None:
+        """Switch from Welcome only. Keep one editor and one application lock."""
+        if self._study is not None or self._main_stack.currentIndex() != 0:
+            return
+        from nova_desktop.finapres_window import FinapresWindow
+
+        reviewer = FinapresWindow()
+        reviewer.show()
+        if not self.close():
+            reviewer.close()
+            reviewer.deleteLater()
+            return
+        # A top-level widget needs a strong reference after this slot returns.
+        QApplication.instance()._physiogazing_window = reviewer
+        self.deleteLater()
 
     def _on_new_study(self) -> None:
         """Create a new study via dialog."""

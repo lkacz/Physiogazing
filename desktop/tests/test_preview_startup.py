@@ -133,7 +133,98 @@ def test_start_page_opens_study_and_builds_real_context_offline(monkeypatch, tmp
     QTest.qWait(20)
 
 
-@pytest.mark.parametrize("arg", ["--study-workspace", "unknown.nova-study", "sample.csv"])
+@pytest.mark.parametrize(("argv", "expected"), [
+    ([], "study"),
+    (["--demo"], "study"),
+    (["--study-workspace"], "study"),
+    (["study.nova-study"], "study"),
+    (["--open-study", "study.nova-study"], "study"),
+    (["--finapres"], "finapres"),
+    (["--finapres-catalog", "index.json"], "finapres"),
+    (["session.nova-workspace"], "finapres"),
+    (["session"], "finapres"),
+    (["a.csv", "b.csv"], "finapres"),
+    (["--labchart-catalog", "index.json"], "labchart"),
+])
+def test_study_startup_keeps_explicit_targets(argv, expected):
+    from nova_desktop.main import _parse_args, _startup_target
+
+    args = _parse_args(argv)
+    assert _startup_target(args) == expected
+    if not argv:
+        assert not args.study_workspace and not args.open_study
+
+
+def test_full_workspace_welcome_and_editable_example(tmp_path, monkeypatch):
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QLabel, QMessageBox
+    from nova_desktop import preview_study
+    from nova_desktop.main_window import MainWindow
+
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(preview_study, "profile_directory", lambda: tmp_path)
+    errors = []
+    for kind in ("warning", "critical", "information", "question"):
+        monkeypatch.setattr(QMessageBox, kind, lambda *args, **kw: errors.append(args[2]))
+    window = MainWindow()
+    window.resize(1152, 720)
+    window.show()
+    page = window._welcome_screen
+    assert page.isVisible() and window._study is None
+    assert window._act_new_study.isEnabled() and window._act_open_study.isEnabled()
+    for index, count in [(0, 5), (1, 6), (0, 5)]:
+        page._guide_tabs.button(index).click()
+        QTest.qWait(20)
+        assert page._guide_pages.currentIndex() == index
+        assert len(page._guide_pages.currentWidget().findChildren(QLabel, "rowTitle")) == count
+        assert page.horizontalScrollBar().maximum() == 0
+    page._btn_example.click()
+    deadline = time.monotonic() + 15
+    while window._active_worker is not None and time.monotonic() < deadline:
+        QTest.qWait(20)
+    QTest.qWait(30)
+    assert not errors and window._study is not None
+    assert not page.isVisible() and len(window._state.segment_defs) == 4
+    assert window._act_ai_chat.isEnabled()
+    window._act_close_study.trigger()
+    QTest.qWait(20)
+    assert not errors and window._study is None and page.isVisible()
+    assert page._recent_list.count() > 0
+    window.hide()
+    window.deleteLater()
+    QTest.qWait(20)
+
+
+def test_reviewer_and_back_leaves_one_editor(monkeypatch):
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QMessageBox
+    from nova_desktop.main_window import MainWindow
+    from nova_desktop.finapres_window import FinapresWindow
+
+    app = QApplication.instance() or QApplication([])
+    errors = []
+    for kind in ("warning", "critical", "information"):
+        monkeypatch.setattr(QMessageBox, kind, lambda *args, **kw: errors.append(args[2]))
+    home = MainWindow()
+    home.show()
+    home._welcome_screen._btn_reviewer.click()
+    QTest.qWait(30)
+    reviewer = app._physiogazing_window
+    assert isinstance(reviewer, FinapresWindow) and reviewer.isVisible()
+    reviewer.workspace_button.click()
+    QTest.qWait(30)
+    returned = app._physiogazing_window
+    assert isinstance(returned, MainWindow) and returned._welcome_screen.isVisible()
+    assert not errors
+    assert [w for w in app.topLevelWidgets()
+            if isinstance(w, (MainWindow, FinapresWindow)) and w.isVisible()] == [returned]
+    del app._physiogazing_window
+    returned.hide()
+    returned.deleteLater()
+    QTest.qWait(20)
+
+
+@pytest.mark.parametrize("arg", ["--study-workspace", "--finapres", "unknown.nova-study", "sample.csv"])
 def test_demo_cannot_silently_replace_another_open_request(arg):
     from nova_desktop.main import _parse_args
     with pytest.raises(SystemExit):

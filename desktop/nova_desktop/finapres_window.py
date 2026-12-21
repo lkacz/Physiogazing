@@ -25,6 +25,7 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QActionGroup, QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QApplication,
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
@@ -369,22 +370,11 @@ class FinapresWindow(QMainWindow):
         """)
         landing = QVBoxLayout(self.landing)
         landing.addStretch()
-        title = QLabel("Physiogazing")
+        title = QLabel("Finapres reviewer")
         title.setObjectName("product")
         landing.addWidget(title, alignment=Qt.AlignmentFlag.AlignCenter)
-        subtitle = QLabel("Bring recordings together, review signals and prepare data for analysis.")
+        subtitle = QLabel("Inspect and export a single Finapres NOVA recording.")
         landing.addWidget(subtitle, alignment=Qt.AlignmentFlag.AlignCenter)
-        landing.addSpacing(20)
-        other = QLabel("Multimodal studies")
-        other.setObjectName("section")
-        landing.addWidget(other, alignment=Qt.AlignmentFlag.AlignCenter)
-        landing.addWidget(QLabel("Open saved studies or import LabChart, Finapres, EDF and text files."),
-                          alignment=Qt.AlignmentFlag.AlignCenter)
-        self.workspace_button = QPushButton("Open study workspace…")
-        self.workspace_button.setObjectName("explore")
-        self.workspace_button.setToolTip("Review recordings, use AI guidance and export a dataset.")
-        self.workspace_button.clicked.connect(self.workspace_action.trigger)
-        landing.addWidget(self.workspace_button, alignment=Qt.AlignmentFlag.AlignCenter)
         landing.addSpacing(20)
         prompt = QLabel("Finapres NOVA")
         prompt.setObjectName("section")
@@ -407,6 +397,12 @@ class FinapresWindow(QMainWindow):
         catalogs.setObjectName("section")
         landing.addWidget(catalogs, alignment=Qt.AlignmentFlag.AlignCenter)
         self.browser = FinapresBrowser(self, pages, root, menu, header, landing)
+        landing.addSpacing(20)
+        self.workspace_button = QPushButton("Open study workspace…")
+        self.workspace_button.setObjectName("explore")
+        self.workspace_button.setToolTip("Return to the full Physiogazing workspace.")
+        self.workspace_button.clicked.connect(self.workspace_action.trigger)
+        landing.addWidget(self.workspace_button, alignment=Qt.AlignmentFlag.AlignCenter)
         landing.addSpacing(20)
         practice = QLabel("Practice with generated signals")
         practice.setObjectName("section")
@@ -2017,6 +2013,8 @@ class FinapresWindow(QMainWindow):
                 workspace.statusBar().showMessage("Reviewed signals opened with their last applied filter settings.")
         workspace.raise_()
         workspace.activateWindow()
+        if getattr(QApplication.instance(), "_physiogazing_window", None) is self:
+            QApplication.instance()._physiogazing_window = workspace
         self._opening_workspace = False
         self.dirty = False
         self.session = self.raw_session = None

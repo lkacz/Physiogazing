@@ -12,14 +12,14 @@ Physiogazing is a Windows desktop application for experimental psychophysiology,
 
 ## From a recording to a reusable dataset
 
-1. **Bring in your data.** Choose **Open study workspace…**. Under **File**, create or open a study and choose **Add Data Folder…** or **Add Files…**. Readers include Finapres NOVA, LabChart, EDF and delimited text. For one Finapres session, the start screen also opens the dedicated beat reviewer.
+1. **Bring in your data.** The app opens in the study workspace. Choose **New study** or **Open study**, then use **File → Add Data Folder…** or **Add Files…**. Readers include Finapres NOVA, LabChart, EDF and delimited text. Choose **Finapres reviewer** on the welcome page for a single session.
 2. **Reconstruct what happened.** Check channel labels and units, review source timing, then mark the task intervals. The [study model](desktop/nova_services/study_model.py) can retain participants, sessions, group membership and channel roles. [Session linking](desktop/nova_services/session_linking.py) helps place recordings on a common timeline.
 3. **Inspect before changing anything.** Compare an unusual interval with neighboring signals. Run detection and quality checks where appropriate. Keep the original values and document which channels or intervals to exclude. Ask the assistant to explain how a decision affects the analysis.
 4. **Prepare the result.** Use **File → Export…** for analysis tables or **File → Generate Shareable Dataset…** for a structured dataset. Inspect the event times, units, missing values, calculated variables and processing history. The [dataset exporter](desktop/nova_services/dataset_export.py) produces BIDS-oriented files with tabular data, JSON metadata and supporting documentation. Check the result against your intended format and sharing permissions.
 
 ## AI in Every Loop
 
-Open **AI** from the study workspace. **Get AI Guidance** builds a request locally from the current analysis. Read the context and change the privacy options before deciding whether to share it. **AI Chat** and **Autonomous Analysis** require a separately configured provider. The application does not include model access.
+On the welcome page, **Study steps** explains how AI can help from import through export. Switch to **Six loops** for the capabilities below. Open **AI** from the study workspace to use them. **Get AI Guidance** builds a request locally from the current analysis. Read the context and change the privacy options before deciding whether to share it. **AI Chat** and **Autonomous Analysis** require a separately configured provider. The application does not include model access.
 
 | Loop | What a researcher can do today |
 | --- | --- |

@@ -4,7 +4,7 @@ Entry point for the Physiogazing desktop application.
 Usage
 -----
     python -m nova_desktop.main [SESSION_FOLDER | SESSION_FILE ... | REVIEW.nova-workspace | STUDY.nova-study]
-    python -m nova_desktop.main [--study-workspace | --open-study STUDY.nova-study]
+    python -m nova_desktop.main [--study-workspace | --open-study STUDY.nova-study | --finapres]
     python -m nova_desktop.main --finapres-catalog PATH/TO/inventory.json
     python -m nova_desktop.main --labchart-catalog PATH/TO/catalog.json
 
@@ -242,7 +242,11 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--study-workspace", action="store_true",
-        help="Launch the multi-recording study workspace",
+        help="Resume the last study if available. With no arguments the workspace shows Welcome.",
+    )
+    parser.add_argument(
+        "--finapres", action="store_true",
+        help="Open the single-session Finapres reviewer",
     )
     parser.add_argument(
         "--finapres-catalog", metavar="INDEX",
@@ -286,6 +290,9 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=argparse.SUPPRESS,
     )
     args = parser.parse_args(argv)
+    if args.finapres and (args.demo or args.study_workspace or args.paths or args.open_study
+                          or args.labchart_catalog or args.finapres_catalog or args.store_screenshot_scenario):
+        parser.error("Use --finapres on its own to open the single-session reviewer.")
     if args.demo and (args.paths or args.open_study or args.study_workspace
                       or args.labchart_catalog or args.finapres_catalog or args.store_screenshot_scenario):
         parser.error("Choose either --demo or an existing recording, catalog or study.")
@@ -308,6 +315,15 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         elif len(args.paths) > 1 and any(Path(path).suffix.lower() == ".nova-workspace" for path in args.paths):
             parser.error("Open one .nova-workspace file at a time.")
     return args
+
+
+def _startup_target(args: argparse.Namespace) -> str:
+    """Paths to studies have already been normalized into open_study."""
+    if args.labchart_catalog:
+        return "labchart"
+    if args.finapres or args.finapres_catalog or args.paths:
+        return "finapres"
+    return "study"
 
 
 def _parse_screenshot_size(value: str) -> tuple[int, int]:
@@ -561,8 +577,8 @@ def main(argv: list[str] | None = None) -> int:
             if not args.smoke_startup_ms:
                 QMessageBox.warning(None, APP_NAME, f"Could not create the synthetic study. {exc}")
             return 1
-    study_workspace = args.study_workspace or args.open_study or args.store_screenshot_scenario
-    if args.labchart_catalog:
+    target = _startup_target(args)
+    if target == "labchart":
         from nova_desktop.finapres_catalog import published_labchart_catalog
         from nova_desktop.labchart_review import LabChartReview
         try:
@@ -572,7 +588,7 @@ def main(argv: list[str] | None = None) -> int:
             if not (args.smoke_startup_ms or args.store_screenshot):
                 QMessageBox.critical(None, "LabChart review", str(exc))
             return 1
-    elif study_workspace:
+    elif target == "study":
         from nova_desktop.main_window import MainWindow
         window = MainWindow()
     else:
@@ -609,7 +625,7 @@ def main(argv: list[str] | None = None) -> int:
     elif args.paths:
         startup_job = window.load_paths(args.paths)
     elif (
-        study_workspace and not args.no_restore_last_study
+        args.study_workspace and not args.no_restore_last_study
         and store_screenshot_path is None
         and args.smoke_startup_ms <= 0
     ):

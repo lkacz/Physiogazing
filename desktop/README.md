@@ -6,10 +6,14 @@ This Windows application builds on SuperNova. It includes the PySide6 study work
 
 After installing the dependencies, double-click **Physiogazing.cmd** one level above this folder. It prefers a local Python environment in this folder and otherwise uses Python on the Windows path. It starts the checked-out application without running site startup scripts. It installs nothing.
 
-- **Open study workspace** opens the full application for studies and multimodal imports. Supported paths include Finapres NOVA, LabChart, EDF and delimited text. Some file readers require compatible platform libraries.
-- **Browse recordings** accepts a prepared catalog selected by the researcher. It reads visit details from the chosen inventory. No study catalog is bundled.
-- **Explore synthetic study** opens an editable, six-minute study with four marked phases. Each launch creates an independent copy under `~/.physiogazing/examples`. Earlier changes remain available through **Open study workspace**.
-- **Try single-session review** opens the same invented signals in the dedicated beat-by-beat reviewer.
+The full study workspace opens on **Welcome**. Read **Study steps** for help with each stage of analysis, or **Six loops** to see how the AI tools work together. Use **File → Close Study** (Ctrl+W) to return here.
+
+- **New study** creates a study for your recordings. Use **File → Add Files…** or **Add Data Folder…** for Finapres NOVA, LabChart, EDF or delimited text. Some readers require compatible platform libraries. Choose **New study from design…** to define the structure first.
+- **Open study** opens a saved `.nova-study`. Press Enter or double-click a recent study to resume it.
+- **Explore synthetic study** opens an editable, six-minute study with four marked phases. Each launch creates an independent copy under `~/.physiogazing/examples`.
+- **Finapres reviewer** opens the single-session tools. Use **Browse recordings…** for a prepared catalog, or **Try single-session review** for generated signals. Choose **Open study workspace…** there to return.
+
+The command line also accepts `--finapres` for the reviewer, `--open-study PATH` for a study and `--study-workspace` to resume the last available study. Passing a session folder or a `.nova-workspace` file opens it directly in the reviewer.
 
 ### First investigation
 

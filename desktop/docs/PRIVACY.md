@@ -1,10 +1,10 @@
 # Desktop data flow
 
-For evaluation, choose **Explore synthetic study**. The signals are generated on your computer. You can also import your own recordings through **Open study workspace**.
+For evaluation, choose **Explore synthetic study**. The signals are generated on your computer. Choose **New study** or **Open study** to work with your own recordings.
 
 ## Local files
 
-Physiogazing uses its own Qt application identity and `~/.physiogazing` for local logs, settings, examples, reports and diagnostics. The study workspace can reopen a previous study. Saved workspaces and studies may refer to local paths. Caches, chat history and autonomy memory can also be stored beside the study. A study folder can contain identifiable notes and source links. Keep it outside source control and check local backup or cloud synchronization settings.
+Physiogazing uses its own Qt application identity and `~/.physiogazing` for local logs, settings, examples, reports and diagnostics. Welcome shows recent study names. Startup without arguments leaves studies closed. The explicit `--study-workspace` option can reopen the previous study. Saved workspaces and studies may refer to local paths. Caches, chat history and autonomy memory can also be stored beside the study. A study folder can contain identifiable notes and source links. Keep it outside source control and check local backup or cloud synchronization settings.
 
 The desktop does not migrate a SuperNova profile. It keeps existing source formats so a researcher can intentionally open a study. Opening the same writable file in two applications can cause conflicts. Work on a copy when testing.
 
