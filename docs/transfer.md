@@ -2,7 +2,7 @@
 
 **Three simulated instruments · 48 constructed examples · No model calls**
 
-Imagine a primary sensor that always goes from 121 to 141 mmHg. A second sensor reads **103 then 122**. Is the rise real? In a device with a constant bias, comparing the absolute levels can give the opposite answer from comparing the changes. Open **Lab transfer** in the [offline preview](../README.md#try-the-preview) to test this.
+Imagine a primary sensor that always goes from 121 to 141 mmHg. A second sensor reads **103 then 122**. Is the rise real? In a device with a constant bias, comparing the absolute levels can give the opposite answer from comparing the changes. Open **Lab transfer** in the [offline preview](../README.md#try-it-in-a-minute) to test this.
 
 ![Simulated lab comparison with the primary and second pressure readings for a single example](../assets/transfer.png)
 
@@ -30,6 +30,6 @@ Run `node benchmark.js` in the repository root. Inspect the [case generator and 
 
 Correct decisions include correct deferrals. False exclusions count genuine rises called offsets. Missed offsets include both incorrect attributions and deferrals on pure offsets. Unsupported claims count either pure attribution when deferral is expected. Total deferrals overlap other counts.
 
-These are deliberately chosen counterexamples. The scores describe this construction only. Switching rules after seeing B or C is exploratory. The [proposed evaluation](protocol.md) requires new, independently prepared cases and a prediction locked before seeing its outcome.
+These are deliberately chosen counterexamples. The scores describe this construction only. Switching rules after seeing B or C is exploratory. The [app design](protocol.md) lets a researcher inspect which readings led to a decision and compare alternatives.
 
 [Return to Physiogazing](../README.md)

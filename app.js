@@ -29,7 +29,7 @@ function pause() {
   el("play").setAttribute("aria-label","Play cursor");
 }
 function navigate() {
-  const id = ["investigate","appraisal","desktop","transfer","lab","loops","research","discovery"].find(x => "#" + x === location.hash) || "investigate";
+  const id = ["investigate","appraisal","desktop","transfer","lab","loops","research","discovery"].find(x => "#" + x === location.hash) || "lab";
   pause();
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll("nav a").forEach(a => {
@@ -90,6 +90,10 @@ function draw() {
 function choose(next, source) {
   method = source;
   lags = next;
+  el("sampleProposal").hidden = study.index !== 1;
+  el("sampleApply").textContent = source === "scripted example" ? "Undo suggestion" : "Try suggestion";
+  el("sampleStatus").firstChild.textContent = source === "scripted example"
+    ? "Scripted example applied · No AI ran. " : "Scripted example · No AI runs here. ";
   report = null;
   el("result").hidden = true;
   draw();
@@ -206,6 +210,18 @@ el("play").onclick = () => {
   },1000/E.hz);
 };
 el("fit").onclick = () => choose(study.observed.map(E.peak),"correlation");
+let beforeExample;
+el("sampleApply").onclick = () => {
+  if (study.index !== 1) return;
+  pause();
+  if (method === "scripted example") {
+    choose(beforeExample.lags, beforeExample.method);
+  } else {
+    beforeExample = {lags: [...lags], method};
+    const example = E.readProposal(study, '{"example":1,"a":0.8,"b":2.4}');
+    choose(example, "scripted example");
+  }
+};
 el("reset").onclick = () => choose([0,0],"manual");
 el("next").onclick = () => { study = E.makeCase(study.index % 9999 + 1); init(); };
 el("test").onclick = testPrediction;

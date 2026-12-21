@@ -1,58 +1,31 @@
-# Which measurement should an AI scientist request next?
+# What we want to build
 
-**Proposed collaboration for OpenAI Voyager.** This is a feasibility study design, pending preregistration. The browser experiments run today. The blinded study, model comparisons and cross-laboratory replication are proposed work. There is no claim of acceptance, partnership or access.
+**Physiogazing is a workspace for people and AI to explore psychophysiology together.** We want researchers to bring a question, a recording or a surprising moment on a graph and leave with a better understanding of what they are seeing.
 
-## The technical challenge
+## From a question to a graph
 
-An apparent cardiovascular response could reflect a change in breathing, a shift in the recorder clock, motion contaminating a pressure channel, or several of these at once. If two explanations imply the same recorded values, additional analysis of those values cannot separate them. A researcher needs a measurement on which the explanations disagree.
+Imagine a researcher selecting a stretch of gameplay and asking, *“What changes just after feedback?”* An assistant could notice that breathing and heart rate take longer to fall back into step after some events. The researcher could click the suggestion to see the events and signals that prompted it, including moments that do not fit.
 
-Our goal is an assistant that can name the competing explanations, decide which measurement is worth its cost, revise the prediction in light of its result and stop when the data are insufficient. We would ask GPT-Ada to predict what should survive on a different device, in a different task or in a second laboratory. The same problem arises when trying to distinguish [challenge and threat](appraisal.md) without inadvertently predicting movement or equipment.
+The researcher might ask, *“Does that happen only when the player moves?”* A useful app would bring movement into the same view, show the time alignment and make it easy to compare intervals. If a device delay could explain the observation, the app should make that uncertainty visible.
 
-## What we bring
+## Where frontier AI fits
 
-- A published multimodal resource, [POPANE](https://www.nature.com/articles/s41597-021-01117-0), and experience with the theory and measurement of challenge and threat. The synthetic pilot needs no participant records.
-- The [SuperNova desktop workflow](desktop.md) for reviewing signals and tracing analysis decisions. A [reconstructed export](native.md) shows that the scope of one exclusion can change a result on an unaffected channel.
-- An [executable comparison](results.md) of six explanations for the same signals. Fixed checks solve the well-specified cases. This establishes that our scoring and evidence interface work on a small example. It also sets a limit on what the example can show about AI.
-- A [transfer experiment](transfer.md) in which two rules agree on every development observation. One would remove two genuine changes on a different simulated device. In a third setting the available measurements cannot distinguish all the causes, regardless of computation.
-- A way to return reproducible model failures. Each case would include a minimal synthetic input, competing explanations, allowed checks, the model's public requests and answers, the independent result and an expert assessment of the failure.
+We want to integrate GPT-Ada into that back-and-forth. The software challenge is to keep the assistant connected to what the researcher can see and verify, even when recordings are long, instruments use different clocks and the researcher changes a setting mid-conversation.
 
-## Three proposed stages
+- **Choose the context.** Let the researcher select signals, events and time windows and see what the assistant would receive.
+- **Make suggestions inspectable.** Link an observation to specific intervals, units, processing settings and calculations the app can reproduce.
+- **Keep the researcher in control.** Preview the effect of a proposed action, compare it with the original and let the researcher edit, accept or discard it.
+- **Keep a useful record.** Save the relevant settings and decisions so a colleague can follow how an interpretation arose.
 
-**Weeks 1–3 · Build the evaluation together.** Agree on tool schemas, compute budget, model snapshots, replication criteria and permitted outputs. An independent evaluator prepares new cases. Establish a conventional reference and a current-model baseline on development cases. Freeze the scoring plan before evaluation.
+Our starting point is [SuperNova](desktop.md). Our first goal is a working version that connects the assistant to the signal viewer. In the longer term, we want researchers to carry that interaction across experiment design, recording, analysis and sharing. Useful methods could travel between labs while recordings stay local.
 
-**Weeks 4–8 · Compare choices under a budget.** Use a provisional 120 synthetic cases. Include 60 planted relationships, 30 null cases, and 30 with confounding artifacts or insufficient information. Prelabel which ones can be resolved with the available checks. Include device lag, clock drift, missing data, irregular sampling, motion, shared trends and state-dependent relationships. Some devices or combinations of errors must be new at test time.
+## What you can try today
 
-**Weeks 9–12 · Test transfer.** Lock each candidate prediction, score it on independent recording systems or tasks and have experts review failures without knowing which arm produced the answer. Deliver a reproducible evaluation, paired results including failures, and a set of cases where the extra measurement changed the decision. Use fresh cases for later prompt or tool revisions.
+The public browser preview uses generated examples. In **Signal lab**, the first pair has a built-in suggestion. Select **Try suggestion** to align the heart-rate traces with breathing. Switch recordings, adjust the sliders and inspect how your changes affect the result. The suggestion is an authored example of the interaction.
 
-### Separation and controls
+For a manual exchange with an external assistant, open **AI in Every Loop**. Save the current pair, decide whether to share the generated JSON, then paste a reply into the preview. The app checks the pair number and numeric ranges. For Pair 01, a valid illustrative reply is `{"example":1,"a":0.8,"b":2.4}`. Select **Review proposal in signal lab** to see it on the traces. No browser code contacts a model.
 
-The evaluator withholds generator code, identities, target labels, counterfactual data and replication sets. Vary order, units and presentation independently of outcomes. Keep simulated individuals, devices and sessions grouped across splits. Hold out entire mechanism families from development. Exclude the public preview cases and their generator variants. Repeat a subset with identical visible traces and different hidden instrumentation. Use an unseen measurement setup for the replication target.
-
-Give each model the same initial observations, documentation, context limit and total token and compute ceiling. Only predefined numerical operations are available. Each arm gets the same measurement budget. An arm may leave it unspent. Costs and available checks vary by case. Tools might compare marker clocks, replay signals, examine independent motion, or request a second sensor. No unrestricted code or external retrieval is required.
-
-| Comparison | Purpose |
-| --- | --- |
-| GPT-Ada with adaptive checks | Up to three requests chosen sequentially, with one locked answer. |
-| GPT-Ada with fixed checks | Same model and total allowance. An expert fixes a schedule by task type before seeing the case. Match the available measurement cost and number of interactions. This is the primary comparator. |
-| Current model with adaptive checks | Isolate the difference between models under the same interface, scoring rule and budget. |
-| Nonadaptive replay | Give a fresh session the exact evidence acquired by the adaptive arm in a single batch. This secondary control asks whether evidence selection or subsequent reasoning accounts for an advantage. |
-| Prespecified numerical methods | Compare with calibration arithmetic, lagged correlation, interaction models and temporal prediction models chosen through grouped development validation. Report costs and the strongest locked method. |
-| Human experts, with and without assistance | Give both groups the same menu of checks. Randomize distinct cases within reviewer and counterbalance order. Nobody sees the same case twice. |
-
-For a feasibility estimate, three runs per case in the two primary arms require 720 model runs. The additional model and replay comparisons each require another 360 for full coverage. Determine their scope and expert allocation with the partner before freezing the study. A small calibration run would establish cost and whether the full comparison is feasible. Either direct access or experiments run by OpenAI on isolated synthetic cases would work.
-
-### Decisions and scoring
-
-Require one machine-checkable forecast, the expected direction and time window, a competing explanation and a check that could falsify the forecast. Permit separate abstentions on mechanism and prediction. A model may correctly predict a relationship without identifying its cause. Record invalid replies, tool failures, actual costs, latency and all reviewer overrides. Keep the unedited model score separate from the final assisted decision.
-
-- **Primary outcome.** Compare adaptive and fixed checks on the proportion of identifiable planted cases recovered and replicated. Define acceptable equivalent rules, timing tolerances and minimum predictive improvement over the best fixed statistical reference by task on development data. Lock them before evaluating. Count abstention or failure on a resolvable positive case as a missed opportunity.
-- **False claims.** Track positive claims on null cases, physiological attributions for instrument-only changes and unsupported explanations on ambiguous cases separately. Report coverage, appropriate abstention, timeouts, cost per recovery and conditional performance among answered cases. A technical failure gets no credit for abstaining.
-- **Uncertainty.** Average repeated runs within case. Compare methods within the same cases and report family-specific results. Estimate paired 95% intervals by resampling independent families and then cases within family when enough families are available. Otherwise report descriptive results and leave-one-family-out sensitivity. Account for repeated reviewers in expert comparisons. Prespecify multiplicity handling for secondary endpoints.
-- **Decision.** Define the smallest worthwhile recovery gain and acceptable increase in unsupported claims before the test. A gain that disappears on a new family, comes with excess false claims or remains uncertain calls for further study. Even zero false claims in 30 independent null cases would yield a one-sided 95% upper limit near 9.5% under a binomial model. This pilot could guide a larger evaluation, not establish deployment safety.
-
-## What would change our next experiment?
-
-A model might propose that the sequence of cardiovascular recovery following social feedback predicts self-reported threat at comparable arousal. We would ask which sensor effect could reproduce the sequence, and which change in the experimental setup would separate the two accounts. Our [prospective study](appraisal.md) describes the measurements and independent reports needed. Any human study requires its own scientific review, permitted data flows and replication plan. A laboratory should be able to receive a reviewed test specification and evaluate it locally.
+In **Investigation**, you can [review a suggested check](results.md#inspect-a-models-proposed-action) before the app applies it. You can also save a record of the checks and your decision.
 
 ## Supporting signal exercises
 

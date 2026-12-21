@@ -42,6 +42,6 @@ Developer tools examine reports across runs and propose revisions. A maintainer 
 
 A command-line tool can exchange selected, sanitized lessons and work logs between installations. Receiving teams can check the source against an approved list and verify the bundle’s integrity. They still need to assess the relevance of each observation locally.
 
-## A practical collaboration
+## Bringing these tools together
 
-Software tests cover specific behaviors, including withholding rejected measurements from exports and discarding obsolete AI proposals. Independent scientific validation remains open. Our [proposed evaluation](protocol.md) includes assisted and unassisted review. A reviewer should be able to trace every numerical claim to a measurement, a decision and an independent check.
+A researcher reviewing one unusual interval should be able to ask why it was flagged, compare the affected measurements, preview a narrower exclusion and save the result. [Physiogazing](protocol.md) is our vision for keeping that conversation and the underlying signals in one place. The [browser example](native.md) illustrates the difference a single choice makes.

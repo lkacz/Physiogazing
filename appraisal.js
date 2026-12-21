@@ -67,7 +67,7 @@
   const host = document.getElementById("appraisal");
   host.innerHTML = `
     <div class="intro"><div>
-      <div class="eyebrow">Synthetic study <span>/</span> Challenge and threat</div>
+      <div class="eyebrow">Interactive example <span>/</span> Challenge and threat</div>
       <h1>Same heart rate. Different experience?</h1>
       <p>Two people have the same rise in heart rate. One sees a challenge, the other a threat. Can we tell them apart when the task changes? Matching heart rate alone cannot establish equal felt arousal.</p>
     </div></div>
@@ -98,17 +98,17 @@
       <h2>What survives the change?</h2>
       <p>We fit each rule on 200 simulated people. Each test uses 200 other people, 100 per assigned appraisal. Heart-rate changes are exactly matched across labels. The rules never see a test label while fitting.</p>
       <div id="apScores" class="cards"></div>
-      <p>The last rule can subtract the exact artifact because we wrote the simulator. In a real study we would need independent evidence of contamination. Removing everything associated with movement could erase a meaningful response.</p>
+      <p>The last rule can subtract the exact artifact because we wrote the simulator. Real recordings require independent evidence of contamination. Removing everything associated with movement could erase a meaningful response.</p>
     </div>
     <details class="card"><summary>How the simulation works</summary>
       <p>The generator assigns a challenge (+1) or threat (−1) label first. Movement is the label times the slider setting divided by 100, plus noise. Training and the familiar task use +100. The two test cohorts are distinct. Moving the slider holds the new cohort’s underlying responses and noise fixed.</p>
       <p>Cardiac output (CO) change is 0.25 times the label plus noise. Total peripheral resistance (TPR) change is −0.25 times the label plus independent noise. We then add 0.75 times movement to CO and subtract it from TPR. These are invented units and effects. The generator simplifies the dependence between the two measures.</p>
       <p>For each rule we standardize changes from baseline with the training means and population standard deviations. The index is standardized CO change minus standardized TPR change. The ideal correction removes the planted contamination before standardization. The heart-rate rule uses only standardized heart-rate change. Positive scores predict challenge. Accuracy equals balanced accuracy here because classes have equal sizes.</p>
-      <p>These are simulated appraisals. Here we match only heart-rate change, which does not establish equal subjective arousal. In a human study we would measure appraisal, pleasantness and intensity separately, allow mixed reports and test predictions in new people and tasks. No score here establishes how well physiology distinguishes human experiences.</p>
+      <p>Matching simulated heart-rate changes cannot establish equal felt arousal. No score here establishes how well physiology distinguishes human experiences.</p>
     </details>
-    <div class="bridge"><div><h2>How would we test this in people?</h2>
-    <p>Separate appraisal from pleasantness and intensity. Test new tasks and new laboratories.</p></div>
-    <a href="docs/appraisal.md">Read the study design →</a></div>`;
+    <div class="bridge"><div><h2>What changed when you moved the slider?</h2>
+    <p>See how movement can change a prediction while the underlying responses stay fixed.</p></div>
+    <a href="docs/appraisal.md">Inspect the example →</a></div>`;
   const el = id => document.getElementById(id);
   const pct = row => (100*row.matches/row.n).toFixed(1)+"%";
   function chart(familiar, transfer) {

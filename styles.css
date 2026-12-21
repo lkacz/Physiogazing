@@ -90,6 +90,10 @@ input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--blue);displ
 .bridge a{white-space:nowrap;font-size:.94rem}
 .bridge h2{font-size:1.13rem}
 .bridge p{margin-top:3px;color:#455777}
+#sampleProposal{margin-top:14px;padding-block:15px}
+#sampleProposal .primary{white-space:nowrap}
+#sampleStatus,#sampleStatus a{font-size:.84rem}
+#sampleStatus a{white-space:normal}
 details.card{padding:17px 24px}
 summary{font-weight:600}
 footer.shell{padding:28px 0 36px;color:var(--muted);font-size:.81rem}

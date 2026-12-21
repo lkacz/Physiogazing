@@ -41,7 +41,7 @@ With Node.js 22 or later, run `node benchmark.js` in the repository root. The [b
 
 Here the first two columns credit even a lucky answer and count missed opportunities as zero. The interactive score conservatively requires both checks for attribution. The clocks-only strategy abstains on every case by policy. Under the simulator's assumption that shifts cannot cancel, a measured clock shift that explains the full change could sometimes settle the question alone. The repeat strategy deliberately assumes replication implies physiology. The 384 scenarios are paired counterexamples. A percentage across them would depend on how often we chose each explanation.
 
-**Why the perfect score matters.** We designed the simulator and provided an appropriate calibration tool for each possible instrument error. Arithmetic solves this restricted problem. A model cannot improve on that score. The research question begins when the error mechanisms, costs and useful checks vary and the right next measurement is unknown. The [proposed blinded pilot](protocol.md) would evaluate that question with separate generators.
+**What the score means.** The simulator provides a calibration tool for each possible instrument error. Arithmetic solves this restricted problem. The [app design](protocol.md) gives the researcher a way to inspect the proposed check, the evidence it returns and the interpretation.
 
 ## Inspect a model's proposed action
 

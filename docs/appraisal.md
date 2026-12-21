@@ -28,17 +28,10 @@ The ideal correction knows the exact coefficients used to plant the error. We wo
 
 Run `node benchmark.js` to reproduce the table. [Inspect the generator](../appraisal.js) and its [tests](../tests/appraisal.test.js).
 
-## Proposed human study
+## How to explore this in the app
 
-**Primary question.** Do the timing and coordination of physiological responses add predictive information about independently reported challenge and threat beyond felt arousal, pleasantness, task context, movement and conventional cardiovascular summaries?
+Open **Challenge & threat**. Move the slider from +100 through zero to −100. Watch which dots cross the decision boundary. The underlying responses, the labels and the rule stay fixed. Only the relationship between movement and the assigned label changes.
 
-1. **Elicit different appraisals.** Counterbalance tasks that change demands and resources, including practice or support. Vary movement demands independently where possible. Record task difficulty, social evaluation, speech and movement. Task assignment is an experimental condition, never a person's label.
-2. **Ask people.** Collect separate graded reports of challenge, threat, demands, resources, felt intensity and pleasantness. Retain mixed and low-intensity reports. Use separate challenge and threat outcomes. Treat the pleasant versus unpleasant contrast at comparable arousal as a separate question. Prespecify how to compare trials with overlapping ratings of arousal and report how many lack a match. Equal heart-rate change cannot establish equal felt intensity.
-3. **Protect the time order.** Use a fixed window ending before each prompt. Exclude the rating action, future feedback and any preprocessing that uses future samples. Keep clocks, sensor calibration, respiration, processing choices and uncertainty visible. Distinguish an unavailable channel from a zero reading.
-4. **Build hard comparisons.** Fit a context and movement model, then add heart rate and the conventional hemodynamic measures, then test dynamic features. For instance, does the order in which heart rate and vascular resistance return toward baseline after feedback add information? Require the assistant to give a predicted direction, a time window and a measurement artifact that could mimic it. Include a physiology-only model and a metadata-only control. A model using self-reports of arousal or pleasantness answers a conditional research question and cannot claim physiology-only prediction.
-5. **Lock and transfer.** Keep every visit from a person in the same split. Fit transforms and choose features only on training data. Test new people, then a different task, then a separate laboratory with a different measurement chain. For each outcome report the change in mean absolute error per person against the prespecified reference, with paired 95% intervals from resampling people. Report calibration, missingness and results by task. Limit inference to observed laboratories unless enough independent sites are available.
-6. **Try to refute the claim.** Reverse or break the relationship between movement and appraisal. Repeat calibration after changing devices. Perturb event timing within measurement uncertainty. If a result follows a sensor, disappears on a new task or depends on a person identifier, withhold the generalization claim.
+This is the kind of follow-up we want to make easy in Physiogazing. If an assistant flags a pattern, a researcher should be able to ask which observations support it and see what happens when one assumption changes. Here the simulator supplies the answer. In a real recording the app would need to distinguish measured movement, the participant’s own account and an analyst’s interpretation.
 
-This is a research proposal. It needs independent approvals, data-use checks and a precision plan before human evaluation. The public POPANE descriptor motivates the multimodal setting. It does not establish that the specific appraisal labels or replication design proposed here are available. The first proposed collaboration uses synthetic cases.
-
-[Research plan](protocol.md) · [Return to the preview](../README.md)
+[Software vision](protocol.md) · [Return to the preview](../README.md)

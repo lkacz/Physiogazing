@@ -17,23 +17,23 @@
 <body>
   <header>
     <div class="shell top">
-      <a class="brand" href="#investigate" aria-label="Physiogazing research preview">
+      <a class="brand" href="#lab" aria-label="Physiogazing research preview">
         <svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
           <rect width="40" height="40" rx="12" fill="#204ed6"/>
           <path d="M5 21h7l4-11 6 21 5-15 2 5h6" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span>Physiogazing<small>Research Preview</small></span>
       </a>
-      <nav aria-label="Main"><a href="#investigate">Investigation</a><a href="#appraisal">Challenge &amp; threat</a><a href="#desktop">SuperNova</a><a href="#transfer">Lab transfer</a><a href="#lab">Signal lab</a><a href="#loops">AI in Every Loop</a><a href="#research">Research plan</a></nav>
+      <nav aria-label="Main"><a href="#lab">Signal lab</a><a href="#loops">AI in Every Loop</a><a href="#investigate">Investigation</a><a href="#appraisal">Challenge &amp; threat</a><a href="#desktop">SuperNova</a><a href="#transfer">Lab transfer</a><a href="#research">About the app</a></nav>
       <div class="privacy"><i></i> Offline · Synthetic data</div>
     </div>
   </header>
   <main class="shell">
-    <noscript>Enable JavaScript locally to run the synthetic experiment.</noscript>
-    <section id="investigate">
+    <noscript>Enable JavaScript locally to use the preview.</noscript>
+    <section id="investigate" hidden>
       <div class="intro">
         <div>
-          <div class="eyebrow">Physiogazing <span>/</span> A test of scientific judgment</div>
+          <div class="eyebrow">Physiogazing <span>/</span> Review a suggestion</div>
           <h1>Did the person change, or the recorder?</h1>
           <p>Heart rate follows breathing later in one block. The same traces can come from different causes. Choose two checks, then predict what a calibrated recorder would show.</p>
         </div>
@@ -187,10 +187,10 @@
         <p>These are fixed synthetic examples. Revisions reuse the same cases. Scores describe this exercise only.</p>
       </details>
     </section>
-    <section id="lab" hidden>
+    <section id="lab">
       <div class="intro">
         <div>
-          <div class="eyebrow">Signal lab <span>/</span> Timing experiment</div>
+          <div class="eyebrow">Signal lab <span>/</span> Interactive preview</div>
           <h1>What the averages miss</h1>
           <p>Both recordings average <strong>72 bpm</strong>. Does heart rate follow breathing with the same delay?</p>
         </div>
@@ -237,6 +237,13 @@
           <button class="primary wide" id="test">Test on fresh pairs <span aria-hidden="true">→</span></button>
         </aside>
       </div>
+      <div class="bridge" id="sampleProposal">
+        <div><h2>Example suggestion · Pair 01</h2>
+          <p>Try a delay of 0.8 s in A and 2.4 s in B. Compare the peaks, then adjust either value.</p>
+          <p id="sampleStatus" role="status">Scripted example · No AI runs here. <a href="#loops">Try your own model →</a></p>
+        </div>
+        <button id="sampleApply" class="primary">Try suggestion</button>
+      </div>
       <div class="card result" id="result" hidden tabindex="-1">
         <div class="row"><h2>Does the change repeat?</h2><button class="link" id="export">Save result ↓</button></div>
         <p id="prediction"></p>
@@ -249,7 +256,7 @@
         <a href="#discovery">Explore discovery <span aria-hidden="true">↗</span></a>
       </div>
       <details class="card">
-        <summary>How the experiment works</summary>
+        <summary>How the display works</summary>
         <p>Each recording has 300 synthetic samples. The generator inserts a delay into a noisy copy of the belt waveform and sets the heart-rate mean to 72 bpm and standard deviation to 4 bpm. The graph shifts the heart-rate trace left for positive delays. Unavailable edges stay blank.</p>
         <p>The estimate maximizes Pearson correlation across 31 shifts from −3 to +3 seconds. It keeps the same 270 interior belt samples for every shift. A single time average discards this ordering. Many other methods can detect a timing change.</p>
         <p>The test counts fresh pairs whose estimated change is within 0.4 seconds of your prediction. The comparison group has equal planted delays. These are repeatable simulations. Repeated trials on the same pair reuse the same checks.</p>
@@ -299,7 +306,7 @@
       <div class="intro"><div>
         <div class="eyebrow">Physiogazing <span>/</span> Research workflow</div>
         <h1>AI in Every Loop</h1>
-        <p>What can a model see, what can it change, and who checks the result? SuperNova, our desktop software, implements the first four roles. Evolve and Federate are in development. Try a manual handoff below.</p>
+        <p>You decide what to share, what to change and what to keep. Our desktop software, SuperNova, supports the first four roles, with Iterate still experimental. Evolve and Federate are in development. Try a manual exchange below.</p>
       </div></div>
       <div class="cards" id="verbs"></div>
       <div class="card packet">
@@ -312,33 +319,30 @@
         <textarea spellcheck="false" id="reply" maxlength="256" placeholder="Paste the three fields here"></textarea>
         <div class="row"><button id="apply" class="primary">Review proposal in signal lab →</button></div>
         <p role="status" id="response"></p>
-        <p>No model runs in this page. You control any external evaluation. Only validated numeric proposals can move the two sliders. The page never runs model code or saves pasted text.</p>
+        <p>No model runs on this page. You choose whether to share a synthetic example. Only validated numeric proposals can move the two sliders. The page never runs model code or saves pasted text.</p>
       </div>
     </section>
     <section id="research" hidden>
       <div class="intro"><div>
-        <div class="eyebrow">Research plan <span>/</span> Proposed study</div>
-        <h1>Can AI find a pattern that holds up?</h1>
-        <p>We can record far more than we can make sense of. We are building Physiogazing to connect experiment design, acquisition, analysis and sharing. Can frontier AI identify what to measure next when several explanations fit the signals equally well?</p>
+        <div class="eyebrow">About the app <span>/</span> Physiogazing</div>
+        <h1>What have we missed?</h1>
+        <p>We can record far more than we can make sense of. We want to build a workspace where researchers and frontier AI can explore physiological, behavioral and social signals together.</p>
       </div></div>
       <div class="research-grid">
-        <div class="card"><h2>From the desktop</h2>
-          <p>SuperNova supports physiological signal review, event alignment, artifact decisions, segment statistics and traceable exports. Researchers can inspect recordings and review proposed actions.</p>
-          <p>Try the same synthetic heartbeats under three decisions about a suspect pressure interval. The results can be checked against exports from the SuperNova desktop engine.</p>
-          <a href="docs/desktop.md">Read the capability brief ↗</a></div>
-        <div class="card"><h2>What access would enable</h2>
-          <p>Our proposed Voyager experiment asks whether a model can select a decisive measurement, rule out a recording artifact and predict what will replicate in a new lab.</p>
-          <p>We would compare adaptive requests with fixed checks under the same budget, and assess when the model should withhold judgment.</p>
-          <a href="docs/protocol.md">Read the proposed evaluation ↗</a></div>
+        <div class="card"><h2>Ask about a moment</h2>
+          <p>Imagine selecting a social interaction and asking what changes afterwards. The assistant could point to a shift in the timing of breathing and heart rate. Click the suggestion to see which breaths and heartbeats support it.</p>
+          <a href="#lab">Explore a scripted suggestion →</a></div>
+        <div class="card"><h2>Follow up on a suggestion</h2>
+          <p>Could movement or a device clock explain the shift? We want to let you bring another signal into view, compare explanations and decide which changes to keep. The original measurements should stay intact.</p>
+          <a href="#investigate">Inspect a clock difference →</a></div>
       </div>
-      <div class="card packet"><h2>How to disprove a promising result</h2>
-        <p>Ask whether a clock offset, missing samples or movement could produce the same pattern. Freeze each proposed test before using new data. Count failures, false discoveries and refusals as well as successes.</p>
-        <p>A delayed sensor and a delayed physiological response can generate identical traces. Without independent timing evidence, the source of the delay is unresolved.</p>
-        <a href="#investigate">Compare the explanations →</a>
+      <div class="card packet"><h2>Where we started</h2>
+        <p>SuperNova, our desktop software, supports signal review, event alignment, exclusions, segment statistics and traceable exports. Researchers can inspect an assistant’s proposed changes. The example here shows how one choice can affect two signals.</p>
+        <a href="#desktop">Review a pressure change →</a>
       </div>
-      <div class="card packet"><h2>Challenge, threat and the limits of heart rate</h2>
-        <p>Can a physiological pattern predict how someone appraises pressure, even when heart rate rises just as much in both groups? We would measure appraisal, pleasantness and intensity independently and test the rule in unfamiliar tasks.</p>
-        <a href="#appraisal">Try the transfer experiment →</a>
+      <div class="card packet"><h2>Where GPT-Ada could help</h2>
+        <p>We want to connect a frontier model to the signals, event markers and settings you choose. This offline preview uses synthetic examples. You can manually bring a model’s suggestion into the viewer today.</p>
+        <a href="#loops">Try AI in Every Loop →</a>
       </div>
     </section>
   </main>
